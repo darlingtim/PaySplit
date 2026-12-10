@@ -110,11 +110,21 @@ jobs:
 
             // 5. Move each linked issue
             for (const issueNumber of issueNumbers) {
-              const { data: issue } = await github.rest.issues.get({
-                owner: OWNER,
-                repo: REPO,
-                issue_number: issueNumber,
-              });
+              let issue;
+              try {
+                ({ data: issue } = await github.rest.issues.get({
+                  owner: OWNER,
+                  repo: REPO,
+                  issue_number: issueNumber,
+                }));
+              } catch (error) {
+                if (error.status === 404) {
+                  core.warning(`Linked issue #${issueNumber} was not found; skipping it.`);
+                  continue;
+                }
+                throw error;
+              }
+
               await moveItem(issue.node_id);
               core.info(`Moved Issue #${issueNumber} -> ${targetStatus}`);
             }
