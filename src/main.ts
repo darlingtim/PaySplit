@@ -32,4 +32,4 @@ async function bootstrap() {
   logger.log(`PaySplit API listening on port ${port} (${nodeEnv})`, 'Bootstrap');
 }
 
-bootstrap();
+void bootstrap();
