@@ -9,6 +9,8 @@ on:
       - ready_for_review
       - closed
 
+permissions: {}
+
 jobs:
   update-project-status:
     runs-on: ubuntu-latest
