@@ -1,20 +1,7 @@
-import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
+import { Module } from '@nestjs/common';
+import { HealthController } from './health.controller';
 
-@Controller('health')
-export class HealthController {
-  @Get()
-  async check() {
-    // In Issue #2 (Prisma/Supabase), we'll inject PrismaService and run `SELECT 1` here.
-    const dbHealthy = true;
-
-    if (!dbHealthy) {
-      throw new ServiceUnavailableException({ status: 'error', db: 'down' });
-    }
-
-    return {
-      status: 'ok',
-      uptimeSeconds: Math.floor(process.uptime()),
-      timestamp: new Date().toISOString(),
-    };
-  }
-}
+@Module({
+  controllers: [HealthController],
+})
+export class HealthModule {}
