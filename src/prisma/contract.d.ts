@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'5f29dfd3bc4d7671e6f994e58fbe0dd33700b5cc68c25427c74e5827031c0146'>;
+  StorageHashBase<'ef9bacf94461407153496d324415b46e121204657069d535e0e1ffa10d6f133c'>;
 export type ExecutionHash =
-  ExecutionHashBase<'87d2e9a32784930a8e53526e361423cde8333a74315fd097897fb6ab755bc591'>;
+  ExecutionHashBase<'fcfa188a020882085eb22483eaee9604b2e7396aa3d21921fe7ece9cfd4fe6bf'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -279,6 +279,30 @@ type FieldTypeOverrides = {
           readonly input: 'PENDING' | 'COMPLETED' | 'FAILED' | 'REVERSED';
         };
       };
+      readonly KycRecord: {
+        readonly livenessStatus: {
+          readonly output: 'NOT_STARTED' | 'PENDING_REVIEW' | 'PASSED' | 'FAILED';
+          readonly input: 'NOT_STARTED' | 'PENDING_REVIEW' | 'PASSED' | 'FAILED';
+        };
+        readonly status: {
+          readonly output:
+            | 'NOT_STARTED'
+            | 'IN_PROGRESS'
+            | 'PENDING_REVIEW'
+            | 'ACTION_REQUIRED'
+            | 'APPROVED'
+            | 'REJECTED'
+            | 'REVERIFICATION_REQUIRED';
+          readonly input:
+            | 'NOT_STARTED'
+            | 'IN_PROGRESS'
+            | 'PENDING_REVIEW'
+            | 'ACTION_REQUIRED'
+            | 'APPROVED'
+            | 'REJECTED'
+            | 'REVERIFICATION_REQUIRED';
+        };
+      };
       readonly LedgerAccount: {
         readonly type: {
           readonly output: 'EXTERNAL_CLEARING' | 'SALARY_COLLECTION' | 'WALLET' | 'FEES';
@@ -319,6 +343,30 @@ type ColumnTypeOverrides = {
       readonly status: {
         readonly output: 'PENDING' | 'COMPLETED' | 'FAILED' | 'REVERSED';
         readonly input: 'PENDING' | 'COMPLETED' | 'FAILED' | 'REVERSED';
+      };
+    };
+    readonly KycRecord: {
+      readonly livenessStatus: {
+        readonly output: 'NOT_STARTED' | 'PENDING_REVIEW' | 'PASSED' | 'FAILED';
+        readonly input: 'NOT_STARTED' | 'PENDING_REVIEW' | 'PASSED' | 'FAILED';
+      };
+      readonly status: {
+        readonly output:
+          | 'NOT_STARTED'
+          | 'IN_PROGRESS'
+          | 'PENDING_REVIEW'
+          | 'ACTION_REQUIRED'
+          | 'APPROVED'
+          | 'REJECTED'
+          | 'REVERIFICATION_REQUIRED';
+        readonly input:
+          | 'NOT_STARTED'
+          | 'IN_PROGRESS'
+          | 'PENDING_REVIEW'
+          | 'ACTION_REQUIRED'
+          | 'APPROVED'
+          | 'REJECTED'
+          | 'REVERIFICATION_REQUIRED';
       };
     };
     readonly LedgerAccount: {
@@ -397,6 +445,24 @@ export namespace Models {
     entries: public_LedgerEntry[];
     readonly [RelationKeys]?: 'entries';
   };
+  export type public_KycRecord = {
+    country: FieldOutputTypes['public']['KycRecord']['country'];
+    createdAt: FieldOutputTypes['public']['KycRecord']['createdAt'];
+    id: FieldOutputTypes['public']['KycRecord']['id'];
+    livenessStatus: FieldOutputTypes['public']['KycRecord']['livenessStatus'];
+    maskedIdentifier: FieldOutputTypes['public']['KycRecord']['maskedIdentifier'];
+    method: FieldOutputTypes['public']['KycRecord']['method'];
+    nextStep: FieldOutputTypes['public']['KycRecord']['nextStep'];
+    provider: FieldOutputTypes['public']['KycRecord']['provider'];
+    providerReference: FieldOutputTypes['public']['KycRecord']['providerReference'];
+    rejectionReason: FieldOutputTypes['public']['KycRecord']['rejectionReason'];
+    status: FieldOutputTypes['public']['KycRecord']['status'];
+    updatedAt: FieldOutputTypes['public']['KycRecord']['updatedAt'];
+    userId: FieldOutputTypes['public']['KycRecord']['userId'];
+    verifiedAt: FieldOutputTypes['public']['KycRecord']['verifiedAt'];
+    user: public_User;
+    readonly [RelationKeys]?: 'user';
+  };
   export type public_LedgerAccount = {
     createdAt: FieldOutputTypes['public']['LedgerAccount']['createdAt'];
     currency: FieldOutputTypes['public']['LedgerAccount']['currency'];
@@ -419,6 +485,27 @@ export namespace Models {
     account: public_LedgerAccount;
     journalTransaction: public_JournalTransaction;
     readonly [RelationKeys]?: 'account' | 'journalTransaction';
+  };
+  export type public_Notification = {
+    body: FieldOutputTypes['public']['Notification']['body'];
+    createdAt: FieldOutputTypes['public']['Notification']['createdAt'];
+    id: FieldOutputTypes['public']['Notification']['id'];
+    isRead: FieldOutputTypes['public']['Notification']['isRead'];
+    title: FieldOutputTypes['public']['Notification']['title'];
+    type: FieldOutputTypes['public']['Notification']['type'];
+    userId: FieldOutputTypes['public']['Notification']['userId'];
+    user: public_User;
+    readonly [RelationKeys]?: 'user';
+  };
+  export type public_NotificationPreference = {
+    emailSalaryReceived: FieldOutputTypes['public']['NotificationPreference']['emailSalaryReceived'];
+    emailSplitSummary: FieldOutputTypes['public']['NotificationPreference']['emailSplitSummary'];
+    id: FieldOutputTypes['public']['NotificationPreference']['id'];
+    inAppUpdates: FieldOutputTypes['public']['NotificationPreference']['inAppUpdates'];
+    updatedAt: FieldOutputTypes['public']['NotificationPreference']['updatedAt'];
+    userId: FieldOutputTypes['public']['NotificationPreference']['userId'];
+    user: public_User;
+    readonly [RelationKeys]?: 'user';
   };
   export type public_PasswordResetToken = {
     createdAt: FieldOutputTypes['public']['PasswordResetToken']['createdAt'];
@@ -443,8 +530,12 @@ export namespace Models {
     role: FieldOutputTypes['public']['User']['role'];
     updatedAt: FieldOutputTypes['public']['User']['updatedAt'];
     auditLogs: public_AuditLog[];
+    kycRecord: public_KycRecord | null;
     ledgerAccounts: public_LedgerAccount[];
-    readonly [RelationKeys]?: 'auditLogs' | 'ledgerAccounts';
+    notificationPreference: public_NotificationPreference | null;
+    notifications: public_Notification[];
+    readonly [RelationKeys]?:
+      'auditLogs' | 'kycRecord' | 'ledgerAccounts' | 'notificationPreference' | 'notifications';
   };
 }
 
@@ -454,8 +545,11 @@ export declare const models: {
     EmailVerificationToken: Models.public_EmailVerificationToken;
     IdempotencyRecord: Models.public_IdempotencyRecord;
     JournalTransaction: Models.public_JournalTransaction;
+    KycRecord: Models.public_KycRecord;
     LedgerAccount: Models.public_LedgerAccount;
     LedgerEntry: Models.public_LedgerEntry;
+    Notification: Models.public_Notification;
+    NotificationPreference: Models.public_NotificationPreference;
     PasswordResetToken: Models.public_PasswordResetToken;
     User: Models.public_User;
   };
@@ -753,6 +847,136 @@ type ContractBase = Omit<
               ];
               foreignKeys: readonly [];
             };
+            readonly KycRecord: {
+              columns: {
+                readonly country: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamp';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly livenessStatus: {
+                  readonly dataType: 'pg/enum';
+                  readonly codecId: 'pg/enum@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/enum@1', 'NOT_STARTED'>;
+                  };
+                  readonly typeParams: { readonly typeName: 'LivenessStatus' };
+                  readonly many: false;
+                };
+                readonly maskedIdentifier: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly method: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly nextStep: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly provider: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly providerReference: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly rejectionReason: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/enum';
+                  readonly codecId: 'pg/enum@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/enum@1', 'NOT_STARTED'>;
+                  };
+                  readonly typeParams: { readonly typeName: 'KycStatus' };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamp';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly verifiedAt: {
+                  readonly dataType: 'pg/timestamp';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'KycRecord_providerReference_key';
+                  readonly columns: readonly ['providerReference'];
+                  readonly unique: true;
+                },
+                {
+                  readonly name: 'KycRecord_userId_key';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: true;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'KycRecord';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly LedgerAccount: {
               columns: {
                 readonly createdAt: {
@@ -911,6 +1135,157 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'JournalTransaction';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly Notification: {
+              columns: {
+                readonly body: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamp';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly isRead: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly title: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly type: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'Notification_userId_createdAt_idx';
+                  readonly columns: readonly ['userId', 'createdAt'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Notification';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly NotificationPreference: {
+              columns: {
+                readonly emailSalaryReceived: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly emailSplitSummary: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly inAppUpdates: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamp';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'NotificationPreference_userId_key';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: true;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'NotificationPreference';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -1086,6 +1461,18 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['DEBIT', 'CREDIT'];
             };
+            readonly KycStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'NOT_STARTED',
+                'IN_PROGRESS',
+                'PENDING_REVIEW',
+                'ACTION_REQUIRED',
+                'APPROVED',
+                'REJECTED',
+                'REVERIFICATION_REQUIRED',
+              ];
+            };
             readonly LedgerAccountType: {
               readonly kind: 'valueSet';
               readonly values: readonly [
@@ -1094,6 +1481,10 @@ type ContractBase = Omit<
                 'WALLET',
                 'FEES',
               ];
+            };
+            readonly LivenessStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['NOT_STARTED', 'PENDING_REVIEW', 'PASSED', 'FAILED'];
             };
             readonly TransactionStatus: {
               readonly kind: 'valueSet';
@@ -1127,6 +1518,7 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'JournalTransaction';
     };
+    readonly KycRecord: { readonly namespace: 'public' & NamespaceId; readonly model: 'KycRecord' };
     readonly LedgerAccount: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'LedgerAccount';
@@ -1134,6 +1526,14 @@ type ContractBase = Omit<
     readonly LedgerEntry: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'LedgerEntry';
+    };
+    readonly Notification: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'Notification';
+    };
+    readonly NotificationPreference: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'NotificationPreference';
     };
     readonly PasswordResetToken: {
       readonly namespace: 'public' & NamespaceId;
@@ -1393,6 +1793,117 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly KycRecord: {
+            readonly fields: {
+              readonly country: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly livenessStatus: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/enum@1';
+                  readonly typeParams: { readonly typeName: 'LivenessStatus' };
+                };
+              };
+              readonly maskedIdentifier: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly method: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly nextStep: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly provider: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly providerReference: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly rejectionReason: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/enum@1';
+                  readonly typeParams: { readonly typeName: 'KycStatus' };
+                };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly verifiedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'KycRecord';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly country: { readonly column: 'country' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly livenessStatus: { readonly column: 'livenessStatus' };
+                readonly maskedIdentifier: { readonly column: 'maskedIdentifier' };
+                readonly method: { readonly column: 'method' };
+                readonly nextStep: { readonly column: 'nextStep' };
+                readonly provider: { readonly column: 'provider' };
+                readonly providerReference: { readonly column: 'providerReference' };
+                readonly rejectionReason: { readonly column: 'rejectionReason' };
+                readonly status: { readonly column: 'status' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly userId: { readonly column: 'userId' };
+                readonly verifiedAt: { readonly column: 'verifiedAt' };
+              };
+            };
+          };
           readonly LedgerAccount: {
             readonly fields: {
               readonly createdAt: {
@@ -1542,6 +2053,121 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly Notification: {
+            readonly fields: {
+              readonly body: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly isRead: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly title: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly type: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Notification';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly body: { readonly column: 'body' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly isRead: { readonly column: 'isRead' };
+                readonly title: { readonly column: 'title' };
+                readonly type: { readonly column: 'type' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly NotificationPreference: {
+            readonly fields: {
+              readonly emailSalaryReceived: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly emailSplitSummary: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly inAppUpdates: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'NotificationPreference';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly emailSalaryReceived: { readonly column: 'emailSalaryReceived' };
+                readonly emailSplitSummary: { readonly column: 'emailSplitSummary' };
+                readonly id: { readonly column: 'id' };
+                readonly inAppUpdates: { readonly column: 'inAppUpdates' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
           readonly PasswordResetToken: {
             readonly fields: {
               readonly createdAt: {
@@ -1676,10 +2302,45 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['actorId'];
                 };
               };
+              readonly kycRecord: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'KycRecord';
+                };
+                readonly cardinality: '1:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
               readonly ledgerAccounts: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'LedgerAccount';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
+              readonly notificationPreference: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'NotificationPreference';
+                };
+                readonly cardinality: '1:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
+              readonly notifications: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Notification';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -1833,6 +2494,43 @@ type ContractBase = Omit<
             readonly params: { readonly precision: 3 };
           };
           readonly ref: {
+            readonly entry: 'KycRecord';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'KycRecord';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'KycRecord';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
             readonly entry: 'LedgerAccount';
             readonly field: 'createdAt';
             readonly namespace: 'public';
@@ -1863,6 +2561,51 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'LedgerEntry';
             readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'Notification';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'Notification';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'NotificationPreference';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'NotificationPreference';
+            readonly field: 'updatedAt';
             readonly namespace: 'public';
           };
         },
