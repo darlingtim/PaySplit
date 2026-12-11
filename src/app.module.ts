@@ -7,6 +7,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { LedgerModule } from './modules/ledger/ledger.module';
 import { DocsModule } from './docs/docs.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { UsersModule } from './modules/users/users.module';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { AuthModule } from './modules/auth/auth.module';
     LedgerModule,
     DocsModule,
     AuthModule,
+    UsersModule,
   ],
   providers: [AppLogger],
   exports: [AppLogger],
