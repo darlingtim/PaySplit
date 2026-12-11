@@ -5,6 +5,7 @@ import { AppLogger } from './common/logger/app-logger.service';
 import { HealthModule } from './health/health.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { LedgerModule } from './modules/ledger/ledger.module';
+import { DocsModule } from './docs/docs.module';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { LedgerModule } from './modules/ledger/ledger.module';
     HealthModule,
     PrismaModule,
     LedgerModule,
+    DocsModule,
   ],
   providers: [AppLogger],
   exports: [AppLogger],
