@@ -5,6 +5,7 @@ export const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(3000),
   DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
   SENTRY_DSN: z.string().optional().default(''),
+  DIRECT_URL: z.string().optional(),
 });
 
 export type EnvConfig = z.infer<typeof envSchema>;
@@ -19,3 +20,4 @@ export function validateEnv(config: Record<string, unknown>): EnvConfig {
   }
   return parsed.data;
 }
+
