@@ -6,6 +6,11 @@ export const envSchema = z.object({
   DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
   SENTRY_DSN: z.string().optional().default(''),
   DIRECT_URL: z.string().optional(),
+  JWT_SECRET: z.string().min(32),
+  JWT_EXPIRES_IN: z.string().default('1d'),
+  RESEND_API_KEY: z.string().min(1),
+  EMAIL_FROM: z.email().default('onboarding@resend.dev'),
+  FRONTEND_URL: z.url().optional(),
 });
 
 export type EnvConfig = z.infer<typeof envSchema>;

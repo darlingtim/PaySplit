@@ -6,6 +6,7 @@ import { HealthModule } from './health/health.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { LedgerModule } from './modules/ledger/ledger.module';
 import { DocsModule } from './docs/docs.module';
+import { AuthModule } from './modules/auth/auth.module';
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { DocsModule } from './docs/docs.module';
     PrismaModule,
     LedgerModule,
     DocsModule,
+    AuthModule,
   ],
   providers: [AppLogger],
   exports: [AppLogger],
