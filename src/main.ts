@@ -1,13 +1,14 @@
-import { NestFactory } from '@nestjs/core';
+import { RequestMethod, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { NestFactory } from '@nestjs/core';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import * as Sentry from '@sentry/nestjs';
 import { AppModule } from './app.module';
-import { AppLogger } from './common/logger/app-logger.service';
-import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { EnvConfig } from './common/config/env.schema';
+import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
+import { AppLogger } from './common/logger/app-logger.service';
 
 async function bootstrap() {
-  // bufferLogs: true holds startup logs until our PII-redacting AppLogger is attached
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
 
   const configService = app.get(ConfigService<EnvConfig, true>);
@@ -28,8 +29,37 @@ async function bootstrap() {
   app.useLogger(logger);
   app.useGlobalFilters(new AllExceptionsFilter(logger));
 
+  app.setGlobalPrefix('api/v1', {
+    exclude: [
+      { path: '/', method: RequestMethod.GET },
+      { path: 'health', method: RequestMethod.GET },
+      { path: 'docs', method: RequestMethod.GET },
+      { path: 'docs-json', method: RequestMethod.GET },
+    ],
+  });
+
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+    }),
+  );
+
+  const swaggerConfig = new DocumentBuilder()
+    .setTitle('PaySplit API')
+    .setDescription('Automated salary splitting & double-entry ledger API')
+    .setVersion('1.0')
+    .addBearerAuth()
+    .build();
+
+  const document = SwaggerModule.createDocument(app, swaggerConfig);
+  SwaggerModule.setup('docs', app, document, {
+    jsonDocumentUrl: 'docs-json',
+  });
+
   await app.listen(port);
   logger.log(`PaySplit API listening on port ${port} (${nodeEnv})`, 'Bootstrap');
 }
 
-void bootstrap();
+bootstrap();
