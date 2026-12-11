@@ -15,6 +15,8 @@ export const envSchema = z.object({
   DOJAH_APP_ID: z.string().min(1),
   DOJAH_API_KEY: z.string().min(1),
   DOJAH_WEBHOOK_SECRET: z.string().optional(),
+  PAYSTACK_BASE_URL: z.url().default('https://api.paystack.co'),
+  PAYSTACK_SECRET_KEY: z.string().min(1),
 
 });
 
