@@ -11,6 +11,11 @@ export const envSchema = z.object({
   RESEND_API_KEY: z.string().min(1),
   EMAIL_FROM: z.email().default('onboarding@resend.dev'),
   FRONTEND_URL: z.url().optional(),
+  DOJAH_BASE_URL: z.url().default('https://sandbox.dojah.io'),
+  DOJAH_APP_ID: z.string().min(1),
+  DOJAH_API_KEY: z.string().min(1),
+  DOJAH_WEBHOOK_SECRET: z.string().optional(),
+
 });
 
 export type EnvConfig = z.infer<typeof envSchema>;
