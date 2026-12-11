@@ -10,6 +10,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { KycModule } from './modules/kyc/kyc.module';
+import { PaymentsModule } from './modules/payments/payments.module';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { KycModule } from './modules/kyc/kyc.module';
     UsersModule,
     NotificationsModule,
     KycModule,
+    PaymentsModule,
   ],
   providers: [AppLogger],
   exports: [AppLogger],
