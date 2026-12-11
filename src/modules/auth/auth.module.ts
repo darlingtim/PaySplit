@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { JwtModule } from '@nestjs/jwt';
+import { JwtModule, JwtSignOptions } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { EnvConfig } from '../../common/config/env.schema';
 import { NotificationsModule } from '../notifications/notifications.module';
@@ -19,7 +19,9 @@ import { JwtStrategy } from './strategies/jwt.strategy';
       useFactory: (configService: ConfigService<EnvConfig, true>) => ({
         secret: configService.get('JWT_SECRET', { infer: true }),
         signOptions: {
-          expiresIn: configService.get('JWT_EXPIRES_IN', { infer: true }),
+          expiresIn: configService.get('JWT_EXPIRES_IN', {
+            infer: true,
+          }) as JwtSignOptions['expiresIn'],
         },
       }),
     }),
