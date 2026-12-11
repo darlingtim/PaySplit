@@ -50,6 +50,10 @@ model User {
   kycRecord              KycRecord?
   notifications          Notification[]
   notificationPreference NotificationPreference?
+  salaryAccount      SalaryAccount?
+  wallets            Wallet[]
+  beneficiaries      Beneficiary[]
+  ledgerTransactions LedgerTransaction[]
 }
 
 model LedgerAccount {
