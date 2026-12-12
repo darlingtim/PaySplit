@@ -27,12 +27,12 @@ describe('AppController (e2e)', () => {
     await app.init();
   });
 
-  it('/ (GET) returns the documentation hub', () => {
+  it('/ (GET) returns the API documentation', () => {
     return request(app.getHttpServer())
       .get('/')
       .expect(200)
       .expect('Content-Type', /html/)
-      .expect(/<title>PaySplit API — Documentation Hub<\/title>/);
+      .expect(/<title>PaySplit API — Architecture & Route Documentation<\/title>/);
   });
 
   afterEach(async () => {
