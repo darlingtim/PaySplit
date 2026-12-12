@@ -52,11 +52,13 @@ enum BeneficiaryCategory {
 }
 
 enum LedgerAccountType {
+  EXTERNAL_CLEARING
+  SALARY_COLLECTION
+  WALLET
+  FEES
   EXTERNAL_SYSTEM
   SALARY_ACCOUNT
-  WALLET
   BENEFICIARY_CLEARING
-  FEES
 }
 
 enum LedgerDirection {
@@ -78,6 +80,42 @@ enum LedgerTxStatus {
   SUCCESS
   FAILED
   RETRYING
+  REVERSED
+}
+
+enum SplitDestinationType {
+  WALLET
+  BENEFICIARY
+}
+
+enum AllocationMethod {
+  FIXED
+  PERCENTAGE
+}
+
+enum SplitRuleStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+}
+
+enum SplitTriggerType {
+  AUTOMATIC
+  MANUAL
+}
+
+enum SplitExecutionStatus {
+  PENDING
+  SUCCESS
+  PARTIALLY_COMPLETED
+  FAILED
+}
+
+enum SplitItemStatus {
+  SUCCESS
+  PENDING
+  FAILED
+  SKIPPED_INSUFFICIENT_FUNDS
   REVERSED
 }
 
@@ -104,6 +142,9 @@ model User {
   wallets                Wallet[]
   beneficiaries          Beneficiary[]
   ledgerTransactions     LedgerTransaction[]
+  splitRules      SplitRule[]
+  splitExecutions SplitExecution[]
+
 }
 
 model EmailVerificationToken {
@@ -201,6 +242,7 @@ model Wallet {
   updatedAt    DateTime       @updatedAt
 
   @@index([userId])
+  splitRule SplitRule?
 }
 
 model Beneficiary {
@@ -220,6 +262,7 @@ model Beneficiary {
   updatedAt     DateTime            @updatedAt
 
   @@index([userId])
+  splitRule SplitRule?
 }
 
 model LedgerTransaction {
@@ -274,4 +317,71 @@ model AuditLog {
   createdAt DateTime @default(now())
 
   @@index([actorId, createdAt])
+}
+
+model SplitRule {
+  id               String               @id @default(uuid())
+  userId           String
+  user             User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name             String
+  destinationType  SplitDestinationType
+  walletId         String?              @unique
+  wallet           Wallet?              @relation(fields: [walletId], references: [id], onDelete: SetNull)
+  beneficiaryId    String?              @unique
+  beneficiary      Beneficiary?         @relation(fields: [beneficiaryId], references: [id], onDelete: SetNull)
+  allocationMethod AllocationMethod
+  // Integer minor units (kobo) for FIXED; basis points (1..10000, e.g. 1000 = 10%) for PERCENTAGE
+  allocationValue  BigInt
+  priority         Int                  // 1 (highest) .. 10 (lowest)
+  status           SplitRuleStatus      @default(DRAFT)
+  isDeleted        Boolean              @default(false)
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+
+  @@index([userId, status, priority])
+}
+
+model SplitExecution {
+  id                  String               @id @default(uuid())
+  userId              String
+  user                User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reference           String               @unique
+  idempotencyKey      String               @unique
+  triggerType         SplitTriggerType
+  sourceTransactionId String?              @unique // Prevents duplicate splits for the same salary pay-in
+  salaryAmount        BigInt               // Integer minor units (kobo)
+  allocatedWallets    BigInt               @default(0)
+  transferredOut      BigInt               @default(0)
+  remainingSalary     BigInt               @default(0)
+  status              SplitExecutionStatus @default(PENDING)
+  triggeredByAdminId  String?
+  items               SplitExecutionItem[]
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+
+  @@index([userId, createdAt])
+}
+
+model SplitExecutionItem {
+  id                  String               @id @default(uuid())
+  splitExecutionId    String
+  splitExecution      SplitExecution       @relation(fields: [splitExecutionId], references: [id], onDelete: Cascade)
+  splitRuleId         String?
+  ruleName            String
+  destinationType     SplitDestinationType
+  destinationId       String
+  destinationName     String
+  allocationMethod    AllocationMethod
+  priority            Int
+  requestedAmount     BigInt               // Integer minor units (kobo)
+  actualAmount        BigInt               @default(0)
+  availableAtStep     BigInt
+  status              SplitItemStatus
+  reason              String?
+  ledgerTransactionId String?
+  transferReference   String?              @unique
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+
+  @@index([splitExecutionId])
 }
