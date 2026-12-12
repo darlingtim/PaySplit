@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'4b2af609ccf5851e066aa53bb48d4baf83e77244dd04f7b9ce4d95b8a2e4bcb4'>;
+  StorageHashBase<'4de5483ff4963123784bddca34cb06d843e800269dcc8b2707267ae9657a1a68'>;
 export type ExecutionHash =
-  ExecutionHashBase<'dc73d0995050f3a26639d2c37255ddb5862b3e2853a4ba3511a4ddb024873360'>;
+  ExecutionHashBase<'4c4c728b56d77ec8704cdca89f3088b60a704d7b4c8ef611aac9f330a6bccc6b'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -339,6 +339,46 @@ type FieldTypeOverrides = {
             | 'REVERSAL';
         };
       };
+      readonly SplitExecution: {
+        readonly status: {
+          readonly output: 'PENDING' | 'SUCCESS' | 'PARTIALLY_COMPLETED' | 'FAILED';
+          readonly input: 'PENDING' | 'SUCCESS' | 'PARTIALLY_COMPLETED' | 'FAILED';
+        };
+        readonly triggerType: {
+          readonly output: 'AUTOMATIC' | 'MANUAL';
+          readonly input: 'AUTOMATIC' | 'MANUAL';
+        };
+      };
+      readonly SplitExecutionItem: {
+        readonly allocationMethod: {
+          readonly output: 'FIXED' | 'PERCENTAGE';
+          readonly input: 'FIXED' | 'PERCENTAGE';
+        };
+        readonly destinationType: {
+          readonly output: 'WALLET' | 'BENEFICIARY';
+          readonly input: 'WALLET' | 'BENEFICIARY';
+        };
+        readonly status: {
+          readonly output:
+            'SUCCESS' | 'PENDING' | 'FAILED' | 'SKIPPED_INSUFFICIENT_FUNDS' | 'REVERSED';
+          readonly input:
+            'SUCCESS' | 'PENDING' | 'FAILED' | 'SKIPPED_INSUFFICIENT_FUNDS' | 'REVERSED';
+        };
+      };
+      readonly SplitRule: {
+        readonly allocationMethod: {
+          readonly output: 'FIXED' | 'PERCENTAGE';
+          readonly input: 'FIXED' | 'PERCENTAGE';
+        };
+        readonly destinationType: {
+          readonly output: 'WALLET' | 'BENEFICIARY';
+          readonly input: 'WALLET' | 'BENEFICIARY';
+        };
+        readonly status: {
+          readonly output: 'DRAFT' | 'ACTIVE' | 'PAUSED';
+          readonly input: 'DRAFT' | 'ACTIVE' | 'PAUSED';
+        };
+      };
       readonly User: {
         readonly role: { readonly output: 'USER' | 'ADMIN'; readonly input: 'USER' | 'ADMIN' };
       };
@@ -451,6 +491,46 @@ type ColumnTypeOverrides = {
           | 'REVERSAL';
       };
     };
+    readonly SplitExecution: {
+      readonly status: {
+        readonly output: 'PENDING' | 'SUCCESS' | 'PARTIALLY_COMPLETED' | 'FAILED';
+        readonly input: 'PENDING' | 'SUCCESS' | 'PARTIALLY_COMPLETED' | 'FAILED';
+      };
+      readonly triggerType: {
+        readonly output: 'AUTOMATIC' | 'MANUAL';
+        readonly input: 'AUTOMATIC' | 'MANUAL';
+      };
+    };
+    readonly SplitExecutionItem: {
+      readonly allocationMethod: {
+        readonly output: 'FIXED' | 'PERCENTAGE';
+        readonly input: 'FIXED' | 'PERCENTAGE';
+      };
+      readonly destinationType: {
+        readonly output: 'WALLET' | 'BENEFICIARY';
+        readonly input: 'WALLET' | 'BENEFICIARY';
+      };
+      readonly status: {
+        readonly output:
+          'SUCCESS' | 'PENDING' | 'FAILED' | 'SKIPPED_INSUFFICIENT_FUNDS' | 'REVERSED';
+        readonly input:
+          'SUCCESS' | 'PENDING' | 'FAILED' | 'SKIPPED_INSUFFICIENT_FUNDS' | 'REVERSED';
+      };
+    };
+    readonly SplitRule: {
+      readonly allocationMethod: {
+        readonly output: 'FIXED' | 'PERCENTAGE';
+        readonly input: 'FIXED' | 'PERCENTAGE';
+      };
+      readonly destinationType: {
+        readonly output: 'WALLET' | 'BENEFICIARY';
+        readonly input: 'WALLET' | 'BENEFICIARY';
+      };
+      readonly status: {
+        readonly output: 'DRAFT' | 'ACTIVE' | 'PAUSED';
+        readonly input: 'DRAFT' | 'ACTIVE' | 'PAUSED';
+      };
+    };
     readonly User: {
       readonly role: { readonly output: 'USER' | 'ADMIN'; readonly input: 'USER' | 'ADMIN' };
     };
@@ -519,8 +599,9 @@ export namespace Models {
     recipientCode: FieldOutputTypes['public']['Beneficiary']['recipientCode'];
     updatedAt: FieldOutputTypes['public']['Beneficiary']['updatedAt'];
     userId: FieldOutputTypes['public']['Beneficiary']['userId'];
+    splitRule: public_SplitRule | null;
     user: public_User;
-    readonly [RelationKeys]?: 'user';
+    readonly [RelationKeys]?: 'splitRule' | 'user';
   };
   export type public_EmailVerificationToken = {
     createdAt: FieldOutputTypes['public']['EmailVerificationToken']['createdAt'];
@@ -635,6 +716,66 @@ export namespace Models {
     user: public_User;
     readonly [RelationKeys]?: 'user';
   };
+  export type public_SplitExecution = {
+    allocatedWallets: FieldOutputTypes['public']['SplitExecution']['allocatedWallets'];
+    createdAt: FieldOutputTypes['public']['SplitExecution']['createdAt'];
+    id: FieldOutputTypes['public']['SplitExecution']['id'];
+    idempotencyKey: FieldOutputTypes['public']['SplitExecution']['idempotencyKey'];
+    reference: FieldOutputTypes['public']['SplitExecution']['reference'];
+    remainingSalary: FieldOutputTypes['public']['SplitExecution']['remainingSalary'];
+    salaryAmount: FieldOutputTypes['public']['SplitExecution']['salaryAmount'];
+    sourceTransactionId: FieldOutputTypes['public']['SplitExecution']['sourceTransactionId'];
+    status: FieldOutputTypes['public']['SplitExecution']['status'];
+    transferredOut: FieldOutputTypes['public']['SplitExecution']['transferredOut'];
+    triggerType: FieldOutputTypes['public']['SplitExecution']['triggerType'];
+    triggeredByAdminId: FieldOutputTypes['public']['SplitExecution']['triggeredByAdminId'];
+    updatedAt: FieldOutputTypes['public']['SplitExecution']['updatedAt'];
+    userId: FieldOutputTypes['public']['SplitExecution']['userId'];
+    items: public_SplitExecutionItem[];
+    user: public_User;
+    readonly [RelationKeys]?: 'items' | 'user';
+  };
+  export type public_SplitExecutionItem = {
+    actualAmount: FieldOutputTypes['public']['SplitExecutionItem']['actualAmount'];
+    allocationMethod: FieldOutputTypes['public']['SplitExecutionItem']['allocationMethod'];
+    availableAtStep: FieldOutputTypes['public']['SplitExecutionItem']['availableAtStep'];
+    createdAt: FieldOutputTypes['public']['SplitExecutionItem']['createdAt'];
+    destinationId: FieldOutputTypes['public']['SplitExecutionItem']['destinationId'];
+    destinationName: FieldOutputTypes['public']['SplitExecutionItem']['destinationName'];
+    destinationType: FieldOutputTypes['public']['SplitExecutionItem']['destinationType'];
+    id: FieldOutputTypes['public']['SplitExecutionItem']['id'];
+    ledgerTransactionId: FieldOutputTypes['public']['SplitExecutionItem']['ledgerTransactionId'];
+    priority: FieldOutputTypes['public']['SplitExecutionItem']['priority'];
+    reason: FieldOutputTypes['public']['SplitExecutionItem']['reason'];
+    requestedAmount: FieldOutputTypes['public']['SplitExecutionItem']['requestedAmount'];
+    ruleName: FieldOutputTypes['public']['SplitExecutionItem']['ruleName'];
+    splitExecutionId: FieldOutputTypes['public']['SplitExecutionItem']['splitExecutionId'];
+    splitRuleId: FieldOutputTypes['public']['SplitExecutionItem']['splitRuleId'];
+    status: FieldOutputTypes['public']['SplitExecutionItem']['status'];
+    transferReference: FieldOutputTypes['public']['SplitExecutionItem']['transferReference'];
+    updatedAt: FieldOutputTypes['public']['SplitExecutionItem']['updatedAt'];
+    splitExecution: public_SplitExecution;
+    readonly [RelationKeys]?: 'splitExecution';
+  };
+  export type public_SplitRule = {
+    allocationMethod: FieldOutputTypes['public']['SplitRule']['allocationMethod'];
+    allocationValue: FieldOutputTypes['public']['SplitRule']['allocationValue'];
+    beneficiaryId: FieldOutputTypes['public']['SplitRule']['beneficiaryId'];
+    createdAt: FieldOutputTypes['public']['SplitRule']['createdAt'];
+    destinationType: FieldOutputTypes['public']['SplitRule']['destinationType'];
+    id: FieldOutputTypes['public']['SplitRule']['id'];
+    isDeleted: FieldOutputTypes['public']['SplitRule']['isDeleted'];
+    name: FieldOutputTypes['public']['SplitRule']['name'];
+    priority: FieldOutputTypes['public']['SplitRule']['priority'];
+    status: FieldOutputTypes['public']['SplitRule']['status'];
+    updatedAt: FieldOutputTypes['public']['SplitRule']['updatedAt'];
+    userId: FieldOutputTypes['public']['SplitRule']['userId'];
+    walletId: FieldOutputTypes['public']['SplitRule']['walletId'];
+    beneficiary: public_Beneficiary | null;
+    user: public_User;
+    wallet: public_Wallet | null;
+    readonly [RelationKeys]?: 'beneficiary' | 'user' | 'wallet';
+  };
   export type public_User = {
     country: FieldOutputTypes['public']['User']['country'];
     createdAt: FieldOutputTypes['public']['User']['createdAt'];
@@ -655,6 +796,8 @@ export namespace Models {
     notifications: public_Notification[];
     passwordResetTokens: public_PasswordResetToken[];
     salaryAccount: public_SalaryAccount | null;
+    splitExecutions: public_SplitExecution[];
+    splitRules: public_SplitRule[];
     verificationTokens: public_EmailVerificationToken[];
     wallets: public_Wallet[];
     readonly [RelationKeys]?:
@@ -666,6 +809,8 @@ export namespace Models {
       | 'notifications'
       | 'passwordResetTokens'
       | 'salaryAccount'
+      | 'splitExecutions'
+      | 'splitRules'
       | 'verificationTokens'
       | 'wallets';
   };
@@ -679,8 +824,9 @@ export namespace Models {
     targetAmount: FieldOutputTypes['public']['Wallet']['targetAmount'];
     updatedAt: FieldOutputTypes['public']['Wallet']['updatedAt'];
     userId: FieldOutputTypes['public']['Wallet']['userId'];
+    splitRule: public_SplitRule | null;
     user: public_User;
-    readonly [RelationKeys]?: 'user';
+    readonly [RelationKeys]?: 'splitRule' | 'user';
   };
 }
 
@@ -697,6 +843,9 @@ export declare const models: {
     NotificationPreference: Models.public_NotificationPreference;
     PasswordResetToken: Models.public_PasswordResetToken;
     SalaryAccount: Models.public_SalaryAccount;
+    SplitExecution: Models.public_SplitExecution;
+    SplitExecutionItem: Models.public_SplitExecutionItem;
+    SplitRule: Models.public_SplitRule;
     User: Models.public_User;
     Wallet: Models.public_Wallet;
   };
@@ -1695,6 +1844,456 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly SplitExecution: {
+              columns: {
+                readonly allocatedWallets: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int8@1', '0'>;
+                  };
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamp';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly idempotencyKey: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly reference: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly remainingSalary: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int8@1', '0'>;
+                  };
+                  readonly many: false;
+                };
+                readonly salaryAmount: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly sourceTransactionId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/enum';
+                  readonly codecId: 'pg/enum@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/enum@1', 'PENDING'>;
+                  };
+                  readonly typeParams: { readonly typeName: 'SplitExecutionStatus' };
+                  readonly many: false;
+                };
+                readonly transferredOut: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int8@1', '0'>;
+                  };
+                  readonly many: false;
+                };
+                readonly triggerType: {
+                  readonly dataType: 'pg/enum';
+                  readonly codecId: 'pg/enum@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly typeName: 'SplitTriggerType' };
+                  readonly many: false;
+                };
+                readonly triggeredByAdminId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamp';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'SplitExecution_idempotencyKey_key';
+                  readonly columns: readonly ['idempotencyKey'];
+                  readonly unique: true;
+                },
+                {
+                  readonly name: 'SplitExecution_reference_key';
+                  readonly columns: readonly ['reference'];
+                  readonly unique: true;
+                },
+                {
+                  readonly name: 'SplitExecution_sourceTransactionId_key';
+                  readonly columns: readonly ['sourceTransactionId'];
+                  readonly unique: true;
+                },
+                {
+                  readonly name: 'SplitExecution_userId_createdAt_idx';
+                  readonly columns: readonly ['userId', 'createdAt'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SplitExecution';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly SplitExecutionItem: {
+              columns: {
+                readonly actualAmount: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int8@1', '0'>;
+                  };
+                  readonly many: false;
+                };
+                readonly allocationMethod: {
+                  readonly dataType: 'pg/enum';
+                  readonly codecId: 'pg/enum@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly typeName: 'AllocationMethod' };
+                  readonly many: false;
+                };
+                readonly availableAtStep: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamp';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly destinationId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly destinationName: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly destinationType: {
+                  readonly dataType: 'pg/enum';
+                  readonly codecId: 'pg/enum@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly typeName: 'SplitDestinationType' };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly ledgerTransactionId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly priority: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly reason: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly requestedAmount: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly ruleName: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly splitExecutionId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly splitRuleId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/enum';
+                  readonly codecId: 'pg/enum@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly typeName: 'SplitItemStatus' };
+                  readonly many: false;
+                };
+                readonly transferReference: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamp';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'SplitExecutionItem_splitExecutionId_idx';
+                  readonly columns: readonly ['splitExecutionId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'SplitExecutionItem_transferReference_key';
+                  readonly columns: readonly ['transferReference'];
+                  readonly unique: true;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SplitExecutionItem';
+                    readonly columns: readonly ['splitExecutionId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SplitExecution';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly SplitRule: {
+              columns: {
+                readonly allocationMethod: {
+                  readonly dataType: 'pg/enum';
+                  readonly codecId: 'pg/enum@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly typeName: 'AllocationMethod' };
+                  readonly many: false;
+                };
+                readonly allocationValue: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly beneficiaryId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamp';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly destinationType: {
+                  readonly dataType: 'pg/enum';
+                  readonly codecId: 'pg/enum@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly typeName: 'SplitDestinationType' };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly isDeleted: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly priority: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/enum';
+                  readonly codecId: 'pg/enum@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/enum@1', 'DRAFT'>;
+                  };
+                  readonly typeParams: { readonly typeName: 'SplitRuleStatus' };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamp';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly walletId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'SplitRule_beneficiaryId_key';
+                  readonly columns: readonly ['beneficiaryId'];
+                  readonly unique: true;
+                },
+                {
+                  readonly name: 'SplitRule_userId_status_priority_idx';
+                  readonly columns: readonly ['userId', 'status', 'priority'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'SplitRule_walletId_key';
+                  readonly columns: readonly ['walletId'];
+                  readonly unique: true;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SplitRule';
+                    readonly columns: readonly ['beneficiaryId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Beneficiary';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SplitRule';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'SplitRule';
+                    readonly columns: readonly ['walletId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Wallet';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly User: {
               columns: {
                 readonly country: {
@@ -1878,6 +2477,10 @@ type ContractBase = Omit<
             };
           };
           readonly valueSet: {
+            readonly AllocationMethod: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['FIXED', 'PERCENTAGE'];
+            };
             readonly BeneficiaryCategory: {
               readonly kind: 'valueSet';
               readonly values: readonly [
@@ -1934,6 +2537,32 @@ type ContractBase = Omit<
             readonly LivenessStatus: {
               readonly kind: 'valueSet';
               readonly values: readonly ['NOT_STARTED', 'PENDING_REVIEW', 'PASSED', 'FAILED'];
+            };
+            readonly SplitDestinationType: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['WALLET', 'BENEFICIARY'];
+            };
+            readonly SplitExecutionStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['PENDING', 'SUCCESS', 'PARTIALLY_COMPLETED', 'FAILED'];
+            };
+            readonly SplitItemStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'SUCCESS',
+                'PENDING',
+                'FAILED',
+                'SKIPPED_INSUFFICIENT_FUNDS',
+                'REVERSED',
+              ];
+            };
+            readonly SplitRuleStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['DRAFT', 'ACTIVE', 'PAUSED'];
+            };
+            readonly SplitTriggerType: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['AUTOMATIC', 'MANUAL'];
             };
             readonly UserRole: {
               readonly kind: 'valueSet';
@@ -2001,6 +2630,15 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'SalaryAccount';
     };
+    readonly SplitExecution: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'SplitExecution';
+    };
+    readonly SplitExecutionItem: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'SplitExecutionItem';
+    };
+    readonly SplitRule: { readonly namespace: 'public' & NamespaceId; readonly model: 'SplitRule' };
     readonly User: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
     readonly Wallet: { readonly namespace: 'public' & NamespaceId; readonly model: 'Wallet' };
   };
@@ -2136,6 +2774,18 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly splitRule: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'SplitRule';
+                };
+                readonly cardinality: '1:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['beneficiaryId'];
+                };
+              };
               readonly user: {
                 readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
                 readonly cardinality: 'N:1';
@@ -2836,6 +3486,388 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly SplitExecution: {
+            readonly fields: {
+              readonly allocatedWallets: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly idempotencyKey: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly reference: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly remainingSalary: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly salaryAmount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly sourceTransactionId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/enum@1';
+                  readonly typeParams: { readonly typeName: 'SplitExecutionStatus' };
+                };
+              };
+              readonly transferredOut: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly triggerType: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/enum@1';
+                  readonly typeParams: { readonly typeName: 'SplitTriggerType' };
+                };
+              };
+              readonly triggeredByAdminId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly items: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'SplitExecutionItem';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['splitExecutionId'];
+                };
+              };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'SplitExecution';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly allocatedWallets: { readonly column: 'allocatedWallets' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly idempotencyKey: { readonly column: 'idempotencyKey' };
+                readonly reference: { readonly column: 'reference' };
+                readonly remainingSalary: { readonly column: 'remainingSalary' };
+                readonly salaryAmount: { readonly column: 'salaryAmount' };
+                readonly sourceTransactionId: { readonly column: 'sourceTransactionId' };
+                readonly status: { readonly column: 'status' };
+                readonly transferredOut: { readonly column: 'transferredOut' };
+                readonly triggerType: { readonly column: 'triggerType' };
+                readonly triggeredByAdminId: { readonly column: 'triggeredByAdminId' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly SplitExecutionItem: {
+            readonly fields: {
+              readonly actualAmount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly allocationMethod: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/enum@1';
+                  readonly typeParams: { readonly typeName: 'AllocationMethod' };
+                };
+              };
+              readonly availableAtStep: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly destinationId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly destinationName: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly destinationType: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/enum@1';
+                  readonly typeParams: { readonly typeName: 'SplitDestinationType' };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly ledgerTransactionId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly priority: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly reason: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly requestedAmount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly ruleName: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly splitExecutionId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly splitRuleId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/enum@1';
+                  readonly typeParams: { readonly typeName: 'SplitItemStatus' };
+                };
+              };
+              readonly transferReference: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly splitExecution: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'SplitExecution';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['splitExecutionId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'SplitExecutionItem';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly actualAmount: { readonly column: 'actualAmount' };
+                readonly allocationMethod: { readonly column: 'allocationMethod' };
+                readonly availableAtStep: { readonly column: 'availableAtStep' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly destinationId: { readonly column: 'destinationId' };
+                readonly destinationName: { readonly column: 'destinationName' };
+                readonly destinationType: { readonly column: 'destinationType' };
+                readonly id: { readonly column: 'id' };
+                readonly ledgerTransactionId: { readonly column: 'ledgerTransactionId' };
+                readonly priority: { readonly column: 'priority' };
+                readonly reason: { readonly column: 'reason' };
+                readonly requestedAmount: { readonly column: 'requestedAmount' };
+                readonly ruleName: { readonly column: 'ruleName' };
+                readonly splitExecutionId: { readonly column: 'splitExecutionId' };
+                readonly splitRuleId: { readonly column: 'splitRuleId' };
+                readonly status: { readonly column: 'status' };
+                readonly transferReference: { readonly column: 'transferReference' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly SplitRule: {
+            readonly fields: {
+              readonly allocationMethod: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/enum@1';
+                  readonly typeParams: { readonly typeName: 'AllocationMethod' };
+                };
+              };
+              readonly allocationValue: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly beneficiaryId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly destinationType: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/enum@1';
+                  readonly typeParams: { readonly typeName: 'SplitDestinationType' };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly isDeleted: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly priority: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/enum@1';
+                  readonly typeParams: { readonly typeName: 'SplitRuleStatus' };
+                };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly walletId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly beneficiary: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Beneficiary';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['beneficiaryId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly wallet: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Wallet';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['walletId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'SplitRule';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly allocationMethod: { readonly column: 'allocationMethod' };
+                readonly allocationValue: { readonly column: 'allocationValue' };
+                readonly beneficiaryId: { readonly column: 'beneficiaryId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly destinationType: { readonly column: 'destinationType' };
+                readonly id: { readonly column: 'id' };
+                readonly isDeleted: { readonly column: 'isDeleted' };
+                readonly name: { readonly column: 'name' };
+                readonly priority: { readonly column: 'priority' };
+                readonly status: { readonly column: 'status' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly userId: { readonly column: 'userId' };
+                readonly walletId: { readonly column: 'walletId' };
+              };
+            };
+          };
           readonly User: {
             readonly fields: {
               readonly country: {
@@ -2987,6 +4019,28 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['userId'];
                 };
               };
+              readonly splitExecutions: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'SplitExecution';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
+              readonly splitRules: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'SplitRule';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
               readonly verificationTokens: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -3080,6 +4134,18 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly splitRule: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'SplitRule';
+                };
+                readonly cardinality: '1:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['walletId'];
+                };
+              };
               readonly user: {
                 readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
                 readonly cardinality: 'N:1';
@@ -3418,6 +4484,117 @@ type ContractBase = Omit<
           };
           readonly ref: {
             readonly entry: 'SalaryAccount';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'SplitExecution';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'SplitExecution';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'SplitExecution';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'SplitExecutionItem';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'SplitExecutionItem';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'SplitExecutionItem';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'SplitRule';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'SplitRule';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'SplitRule';
             readonly field: 'updatedAt';
             readonly namespace: 'public';
           };
