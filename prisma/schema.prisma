@@ -13,22 +13,71 @@ enum UserRole {
   ADMIN
 }
 
-enum LedgerAccountType {
-  EXTERNAL_CLEARING   // Represents outside money entering/leaving PaySplit
-  SALARY_COLLECTION   // User's dedicated salary collection account
-  WALLET              // User's internal savings/goal wallet
-  FEES                // Platform/provider fees if applicable
+enum KycStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  PENDING_REVIEW
+  ACTION_REQUIRED
+  APPROVED
+  REJECTED
+  REVERIFICATION_REQUIRED
 }
 
-enum EntryDirection {
+enum LivenessStatus {
+  NOT_STARTED
+  PENDING_REVIEW
+  PASSED
+  FAILED
+}
+
+enum WalletCategory {
+  SAVINGS
+  EMERGENCY
+  RENT
+  BILLS
+  EDUCATION
+  TRAVEL
+  INVESTMENT
+  OTHER
+}
+
+enum BeneficiaryCategory {
+  FAMILY
+  PERSONAL
+  RENT
+  UTILITIES
+  EDUCATION
+  BILLS
+  OTHER
+}
+
+enum LedgerAccountType {
+  EXTERNAL_SYSTEM
+  SALARY_ACCOUNT
+  WALLET
+  BENEFICIARY_CLEARING
+  FEES
+}
+
+enum LedgerDirection {
   DEBIT
   CREDIT
 }
 
-enum TransactionStatus {
+enum LedgerTxType {
+  SALARY_PAY_IN
+  WALLET_ALLOCATION
+  WALLET_TO_SALARY
+  BENEFICIARY_TRANSFER
+  FEE
+  REVERSAL
+}
+
+enum LedgerTxStatus {
   PENDING
-  COMPLETED
+  SUCCESS
   FAILED
+  RETRYING
   REVERSED
 }
 
@@ -45,76 +94,16 @@ model User {
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
-  ledgerAccounts LedgerAccount[]
-  auditLogs      AuditLog[]
+  verificationTokens     EmailVerificationToken[]
+  passwordResetTokens    PasswordResetToken[]
+  auditLogs              AuditLog[]
   kycRecord              KycRecord?
   notifications          Notification[]
   notificationPreference NotificationPreference?
-}
-
-model LedgerAccount {
-  id        String            @id @default(uuid())
-  userId    String?
-  user      User?             @relation(fields: [userId], references: [id])
-  type      LedgerAccountType
-  currency  String            @default("NGN")
-  label     String
-  createdAt DateTime          @default(now())
-
-  entries   LedgerEntry[]
-
-  @@index([userId, type])
-}
-
-model JournalTransaction {
-  id             String            @id @default(uuid())
-  reference      String            @unique
-  idempotencyKey String            @unique
-  type           String            // e.g., SALARY_RECEIPT, WALLET_ALLOCATION, BENEFICIARY_PAYOUT, REVERSAL
-  status         TransactionStatus @default(PENDING)
-  currency       String            @default("NGN")
-  description    String
-  providerRef    String?
-  metadata       Json?
-  createdAt      DateTime          @default(now())
-  updatedAt      DateTime          @updatedAt
-
-  entries        LedgerEntry[]
-}
-
-model LedgerEntry {
-  id                   String             @id @default(uuid())
-  journalTransactionId String
-  journalTransaction   JournalTransaction @relation(fields: [journalTransactionId], references: [id])
-  accountId            String
-  account              LedgerAccount      @relation(fields: [accountId], references: [id])
-  direction            EntryDirection
-  amountMinor          BigInt             // Integer minor units (e.g., kobo). Always > 0.
-  currency             String             @default("NGN")
-  createdAt            DateTime           @default(now())
-
-  @@index([accountId, createdAt])
-  @@index([journalTransactionId])
-}
-
-model IdempotencyRecord {
-  key         String   @id
-  scope       String   // e.g., "PAYSTACK_WEBHOOK", "RUN_NOW_SPLIT"
-  response    Json?
-  createdAt   DateTime @default(now())
-}
-
-model AuditLog {
-  id        String   @id @default(uuid())
-  actorId   String?
-  actor     User?    @relation(fields: [actorId], references: [id])
-  action    String   // e.g., "USER_LOGIN", "RULE_CREATED", "ADMIN_PAYIN"
-  resource  String
-  ipAddress String?
-  metadata  Json?
-  createdAt DateTime @default(now())
-
-  @@index([actorId, createdAt])
+  salaryAccount          SalaryAccount?
+  wallets                Wallet[]
+  beneficiaries          Beneficiary[]
+  ledgerTransactions     LedgerTransaction[]
 }
 
 model EmailVerificationToken {
@@ -141,39 +130,22 @@ model PasswordResetToken {
   @@index([userId])
 }
 
-enum KycStatus {
-  NOT_STARTED
-  IN_PROGRESS
-  PENDING_REVIEW
-  ACTION_REQUIRED
-  APPROVED
-  REJECTED
-  REVERIFICATION_REQUIRED
-}
-
-enum LivenessStatus {
-  NOT_STARTED
-  PENDING_REVIEW
-  PASSED
-  FAILED
-}
-
 model KycRecord {
-  id                  String         @id @default(uuid())
-  userId              String         @unique
-  user                User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  country             String
-  provider            String
-  method              String?        // e.g. 'BVN', 'NIN', or international doc type
-  maskedIdentifier    String?        // e.g. '*******1234'
-  providerReference   String?        @unique
-  status              KycStatus      @default(NOT_STARTED)
-  livenessStatus      LivenessStatus @default(NOT_STARTED)
-  nextStep            String?
-  rejectionReason     String?
-  verifiedAt          DateTime?
-  createdAt           DateTime       @default(now())
-  updatedAt           DateTime       @updatedAt
+  id                String         @id @default(uuid())
+  userId            String         @unique
+  user              User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  country           String
+  provider          String
+  method            String?        // e.g. 'BVN', 'NIN', or international doc type
+  maskedIdentifier  String?        // e.g. '*******1234'
+  providerReference String?        @unique
+  status            KycStatus      @default(NOT_STARTED)
+  livenessStatus    LivenessStatus @default(NOT_STARTED)
+  nextStep          String?
+  rejectionReason   String?
+  verifiedAt        DateTime?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
 }
 
 model Notification {
@@ -190,11 +162,116 @@ model Notification {
 }
 
 model NotificationPreference {
-  id                   String   @id @default(uuid())
-  userId               String   @unique
-  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  emailSplitSummary    Boolean  @default(true)
-  emailSalaryReceived  Boolean  @default(true)
-  inAppUpdates         Boolean  @default(true)
-  updatedAt            DateTime @updatedAt
+  id                  String   @id @default(uuid())
+  userId              String   @unique
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  emailSplitSummary   Boolean  @default(true)
+  emailSalaryReceived Boolean  @default(true)
+  inAppUpdates        Boolean  @default(true)
+  updatedAt           DateTime @updatedAt
+}
+
+model SalaryAccount {
+  id                String   @id @default(uuid())
+  userId            String   @unique
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider          String
+  providerReference String?  @unique
+  accountName       String
+  accountNumber     String
+  bankName          String
+  bankCode          String?
+  currency          String   @default("NGN")
+  expectedSalaryDay Int?     // 1..31; estimate only, never auto-triggers splits
+  status            String   @default("ACTIVE") // PENDING | ACTIVE | FAILED
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model Wallet {
+  id           String         @id @default(uuid())
+  userId       String
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name         String
+  category     WalletCategory
+  currency     String         @default("NGN")
+  targetAmount BigInt?        // Integer minor units (kobo); informational only
+  description  String?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@index([userId])
+}
+
+model Beneficiary {
+  id            String              @id @default(uuid())
+  userId        String
+  user          User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name          String
+  category      BeneficiaryCategory
+  bankName      String
+  bankCode      String
+  accountNumber String
+  accountName   String
+  recipientCode String?             // Provider recipient reference for transfers
+  narration     String?
+  isDeleted     Boolean             @default(false) // Preserves historical transactions
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  @@index([userId])
+}
+
+model LedgerTransaction {
+  id                String         @id @default(uuid())
+  userId            String
+  user              User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reference         String         @unique
+  idempotencyKey    String?        @unique
+  type              LedgerTxType
+  status            LedgerTxStatus @default(PENDING)
+  currency          String         @default("NGN")
+  amount            BigInt         // Integer minor units (kobo)
+  description       String
+  providerReference String?
+  metadata          Json?
+  entries           LedgerEntry[]
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  @@index([userId, createdAt])
+}
+
+model LedgerEntry {
+  id                  String            @id @default(uuid())
+  ledgerTransactionId String
+  ledgerTransaction   LedgerTransaction @relation(fields: [ledgerTransactionId], references: [id], onDelete: Restrict)
+  accountType         LedgerAccountType
+  accountId           String            // e.g. SalaryAccount.id, Wallet.id, or 'SYSTEM'
+  direction           LedgerDirection
+  amount              BigInt            // Integer minor units (kobo); always > 0
+  currency            String            @default("NGN")
+  createdAt           DateTime          @default(now())
+
+  @@index([accountType, accountId])
+}
+
+model IdempotencyRecord {
+  key       String   @id
+  scope     String   // e.g., "PAYSTACK_WEBHOOK", "RUN_NOW_SPLIT"
+  response  Json?
+  createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  actorId   String?
+  actor     User?    @relation(fields: [actorId], references: [id])
+  action    String   // e.g., "USER_LOGIN", "RULE_CREATED", "ADMIN_PAYIN"
+  resource  String
+  ipAddress String?
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  @@index([actorId, createdAt])
 }

@@ -1,14 +1,30 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 
-export type EntryDirection = 'DEBIT' | 'CREDIT';
-export type TransactionStatus = 'PENDING' | 'COMPLETED' | 'FAILED' | 'REVERSED';
+export type LedgerAccountType =
+  | 'EXTERNAL_SYSTEM'
+  | 'SALARY_ACCOUNT'
+  | 'WALLET'
+  | 'BENEFICIARY_CLEARING'
+  | 'FEES';
 
-export interface PostingLine {
+export type LedgerDirection = 'DEBIT' | 'CREDIT';
+
+export type LedgerTxType =
+  | 'SALARY_PAY_IN'
+  | 'WALLET_ALLOCATION'
+  | 'WALLET_TO_SALARY'
+  | 'BENEFICIARY_TRANSFER'
+  | 'FEE'
+  | 'REVERSAL';
+
+export type LedgerTxStatus = 'PENDING' | 'SUCCESS' | 'FAILED' | 'RETRYING' | 'REVERSED';
+
+export interface LedgerPostingLine {
+  accountType: LedgerAccountType;
   accountId: string;
-  direction: EntryDirection;
-  amountMinor: bigint; // Always positive integer minor units (e.g. kobo)
-  currency: string;
+  direction: LedgerDirection;
+  amount: bigint;
 }
 
 export type JsonValue =
@@ -19,188 +35,175 @@ export type JsonValue =
   | { [key: string]: JsonValue }
   | JsonValue[];
 
-export interface PostJournalInput {
+export interface RecordBalancedTransactionInput {
+  userId: string;
   reference: string;
-  idempotencyKey: string;
-  type: string; // e.g. 'SALARY_RECEIPT' | 'WALLET_ALLOCATION' | 'BENEFICIARY_PAYOUT' | 'REVERSAL'
-  currency: string;
+  idempotencyKey?: string;
+  type: LedgerTxType;
+  status: LedgerTxStatus;
+  currency?: string;
+  amount: bigint;
   description: string;
-  status?: TransactionStatus;
-  providerRef?: string;
-  metadata?: JsonValue;
-  lines: PostingLine[];
+  providerReference?: string;
+  metadata?: Record<string, JsonValue>;
+  entries: LedgerPostingLine[];
 }
 
 @Injectable()
 export class LedgerService {
   constructor(private readonly prisma: PrismaService) {}
 
-  /**
-   * Validates the core double-entry invariant:
-   * - At least 2 lines (one debit, one credit)
-   * - Every amount is a positive integer in minor units (> 0n)
-   * - All lines match the transaction currency
-   * - SUM(DEBIT) === SUM(CREDIT)
-   */
-  validateBalancedLines(lines: PostingLine[], expectedCurrency: string): void {
-    if (lines.length < 2) {
-      throw new BadRequestException(
-        'A double-entry journal transaction requires at least 2 posting lines.',
-      );
+  private assertBalanced(entries: LedgerPostingLine[]): void {
+    if (entries.length < 2) {
+      throw new BadRequestException('A double-entry transaction requires at least two entries.');
     }
 
-    let totalDebits = 0n;
-    let totalCredits = 0n;
+    let totalDebit = 0n;
+    let totalCredit = 0n;
 
-    for (const line of lines) {
-      if (line.amountMinor <= 0n) {
-        throw new BadRequestException(
-          'Ledger entry amountMinor must be a positive integer.',
-        );
+    for (const line of entries) {
+      if (line.amount <= 0n) {
+        throw new BadRequestException('Ledger entry amount must be greater than zero.');
       }
-      if (line.currency !== expectedCurrency) {
-        throw new BadRequestException(
-          `Currency mismatch: expected ${expectedCurrency}, got ${line.currency}.`,
-        );
-      }
-
       if (line.direction === 'DEBIT') {
-        totalDebits += line.amountMinor;
+        totalDebit += line.amount;
       } else {
-        totalCredits += line.amountMinor;
+        totalCredit += line.amount;
       }
     }
 
-    if (totalDebits !== totalCredits) {
+    if (totalDebit !== totalCredit) {
       throw new BadRequestException(
-        `Unbalanced journal entry: debits (${totalDebits}) !== credits (${totalCredits}).`,
+        `Unbalanced ledger transaction: debits (${totalDebit}) !== credits (${totalCredit}).`,
       );
     }
   }
 
-  /**
-   * Atomically posts an immutable, balanced journal transaction.
-   * Idempotent: if idempotencyKey already exists, returns the existing transaction
-   * without creating duplicate ledger entries.
-   */
-  async postTransaction(input: PostJournalInput) {
-    this.validateBalancedLines(input.lines, input.currency);
+  async recordTransaction(input: RecordBalancedTransactionInput) {
+    this.assertBalanced(input.entries);
+    const currency = input.currency ?? 'NGN';
 
-    return this.prisma.db.transaction(async (tx) => {
-      const existing = await tx.orm.public.JournalTransaction
-        .where({ idempotencyKey: input.idempotencyKey })
-        .include('entries')
-        .first();
+    if (input.idempotencyKey) {
+      const existing = await this.prisma.db.orm.public.LedgerTransaction.where({
+        idempotencyKey: input.idempotencyKey,
+      }).first();
 
       if (existing) {
         return existing;
       }
+    }
 
-      const created = await tx.orm.public.JournalTransaction.create({
+    return this.prisma.db.transaction(async (tx) => {
+      const createdTx = await tx.orm.public.LedgerTransaction.create({
+        userId: input.userId,
         reference: input.reference,
-        idempotencyKey: input.idempotencyKey,
+        idempotencyKey: input.idempotencyKey ?? null,
         type: input.type,
-        status: input.status ?? 'COMPLETED',
-        currency: input.currency,
+        status: input.status,
+        currency,
+        amount: input.amount,
         description: input.description,
-        providerRef: input.providerRef ?? null,
+        providerReference: input.providerReference ?? null,
         metadata: input.metadata ?? null,
       });
 
-      for (const line of input.lines) {
+      for (const line of input.entries) {
         await tx.orm.public.LedgerEntry.create({
-          journalTransactionId: created.id,
+          ledgerTransactionId: createdTx.id,
+          accountType: line.accountType,
           accountId: line.accountId,
           direction: line.direction,
-          amountMinor: line.amountMinor,
-          currency: line.currency,
+          amount: line.amount,
+          currency,
         });
       }
 
-      return tx.orm.public.JournalTransaction
-        .where({ id: created.id })
-        .include('entries')
-        .first();
+      return createdTx;
     });
   }
 
-  /**
-   * Reverses an existing transaction by posting an equal-and-opposite
-   * counter-entry instead of mutating or deleting historical records.
-   */
-  async reverseTransaction(transactionId: string, idempotencyKey: string, reason: string) {
-    return this.prisma.db.transaction(async (tx) => {
-      const existingReversal = await tx.orm.public.JournalTransaction
-        .where({ idempotencyKey })
-        .include('entries')
-        .first();
+  async getAccountBalance(
+    accountType: LedgerAccountType,
+    accountId: string,
+  ): Promise<{ available: bigint; pendingOutgoing: bigint }> {
+    const entries = await this.prisma.db.orm.public.LedgerEntry.where({
+      accountType,
+      accountId,
+    }).all();
 
-      if (existingReversal) {
-        return existingReversal;
-      }
+    let available = 0n;
+    let pendingOutgoing = 0n;
 
-      const original = await tx.orm.public.JournalTransaction
-        .where({ id: transactionId })
-        .include('entries')
-        .first();
-
-      if (!original) {
-        throw new NotFoundException(`Transaction ${transactionId} not found.`);
-      }
-
-      if (original.status === 'REVERSED') {
-        throw new BadRequestException(`Transaction ${transactionId} is already reversed.`);
-      }
-
-      const reversal = await tx.orm.public.JournalTransaction.create({
-        reference: `REV-${original.reference}`,
-        idempotencyKey,
-        type: 'REVERSAL',
-        status: 'COMPLETED',
-        currency: original.currency,
-        description: `Reversal of ${original.reference}: ${reason}`,
-      });
-
-      for (const entry of original.entries) {
-        await tx.orm.public.LedgerEntry.create({
-          journalTransactionId: reversal.id,
-          accountId: entry.accountId,
-          direction: entry.direction === 'DEBIT' ? 'CREDIT' : 'DEBIT',
-          amountMinor: BigInt(entry.amountMinor),
-          currency: entry.currency,
-        });
-      }
-
-      await tx.orm.public.JournalTransaction
-        .where({ id: original.id })
-        .update({ status: 'REVERSED' });
-
-      return tx.orm.public.JournalTransaction
-        .where({ id: reversal.id })
-        .include('entries')
-        .first();
-    });
-  }
-
-   /**
-   * Derives an account's authoritative balance from immutable ledger entries
-   * (SUM(CREDIT) - SUM(DEBIT)) across COMPLETED and PENDING transactions.
-   */
-  async getAccountBalance(accountId: string): Promise<bigint> {
-    const entries = await this.prisma.db.orm.public.LedgerEntry
-      .where({ accountId })
-      .include('journalTransaction')
-      .all();
-
-    let balance = 0n;
     for (const entry of entries) {
-      const status = entry.journalTransaction?.status;
-      if (status !== 'COMPLETED' && status !== 'PENDING') {
-        continue;
+      const tx = await this.prisma.db.orm.public.LedgerTransaction.where({
+        id: entry.ledgerTransactionId,
+      }).first();
+
+      if (!tx) continue;
+
+      if (tx.status === 'SUCCESS' || tx.status === 'REVERSED') {
+        available += entry.direction === 'CREDIT' ? entry.amount : -entry.amount;
+      } else if (
+        (tx.status === 'PENDING' || tx.status === 'RETRYING') &&
+        entry.direction === 'DEBIT'
+      ) {
+        // Reserve pending debits so the same funds cannot be spent twice
+        available -= entry.amount;
+        pendingOutgoing += entry.amount;
       }
-      const amount = BigInt(entry.amountMinor);
-      balance += entry.direction === 'CREDIT' ? amount : -amount;
     }
-    return balance;
+
+    return {
+      available: available < 0n ? 0n : available,
+      pendingOutgoing,
+    };
+  }
+
+  async getWalletTotals(walletId: string): Promise<{
+    available: bigint;
+    totalAllocated: bigint;
+    totalMovedToSalary: bigint;
+    pendingOutgoing: bigint;
+  }> {
+    const entries = await this.prisma.db.orm.public.LedgerEntry.where({
+      accountType: 'WALLET',
+      accountId: walletId,
+    }).all();
+
+    let available = 0n;
+    let totalAllocated = 0n;
+    let totalMovedToSalary = 0n;
+    let pendingOutgoing = 0n;
+
+    for (const entry of entries) {
+      const tx = await this.prisma.db.orm.public.LedgerTransaction.where({
+        id: entry.ledgerTransactionId,
+      }).first();
+
+      if (!tx) continue;
+
+      if (tx.status === 'SUCCESS' || tx.status === 'REVERSED') {
+        if (entry.direction === 'CREDIT') {
+          available += entry.amount;
+          if (tx.type === 'WALLET_ALLOCATION') totalAllocated += entry.amount;
+        } else {
+          available -= entry.amount;
+          if (tx.type === 'WALLET_TO_SALARY') totalMovedToSalary += entry.amount;
+        }
+      } else if (
+        (tx.status === 'PENDING' || tx.status === 'RETRYING') &&
+        entry.direction === 'DEBIT'
+      ) {
+        available -= entry.amount;
+        pendingOutgoing += entry.amount;
+      }
+    }
+
+    return {
+      available: available < 0n ? 0n : available,
+      totalAllocated,
+      totalMovedToSalary,
+      pendingOutgoing,
+    };
   }
 }
