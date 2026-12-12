@@ -1,0 +1,657 @@
+#!/usr/bin/env -S node
+import type { Contract as End } from '../../snapshots/d68ea3ecb5688cab0de52422b2f4c5554b9460217a1c11ffa85025f9f51d96a4/contract';
+import endContract from '../../snapshots/d68ea3ecb5688cab0de52422b2f4c5554b9460217a1c11ffa85025f9f51d96a4/contract.json' with { type: 'json' };
+import type { Contract as Start } from '../../snapshots/ef9bacf94461407153496d324415b46e121204657069d535e0e1ffa10d6f133c/contract';
+import startContract from '../../snapshots/ef9bacf94461407153496d324415b46e121204657069d535e0e1ffa10d6f133c/contract.json' with { type: 'json' };
+import {
+  Migration,
+  MigrationCLI,
+  col,
+  fn,
+  lit,
+  primaryKey,
+  sql,
+} from '@prisma/orm-postgres/migration';
+
+export default class M extends Migration<Start, End> {
+  override readonly startContractJson = startContract;
+  override readonly endContractJson = endContract;
+
+  override get operations() {
+    return [
+      this.createNativeEnumType({
+        schema: 'public',
+        typeName: 'AllocationMethod',
+        members: ['FIXED', 'PERCENTAGE'],
+      }),
+      this.createNativeEnumType({
+        schema: 'public',
+        typeName: 'BeneficiaryCategory',
+        members: ['FAMILY', 'PERSONAL', 'RENT', 'UTILITIES', 'EDUCATION', 'BILLS', 'OTHER'],
+      }),
+      this.addNativeEnumValue({
+        schema: 'public',
+        typeName: 'LedgerAccountType',
+        value: 'EXTERNAL_SYSTEM',
+      }),
+      this.addNativeEnumValue({
+        schema: 'public',
+        typeName: 'LedgerAccountType',
+        value: 'SALARY_ACCOUNT',
+      }),
+      this.addNativeEnumValue({
+        schema: 'public',
+        typeName: 'LedgerAccountType',
+        value: 'BENEFICIARY_CLEARING',
+      }),
+      this.createNativeEnumType({
+        schema: 'public',
+        typeName: 'LedgerDirection',
+        members: ['DEBIT', 'CREDIT'],
+      }),
+      this.createNativeEnumType({
+        schema: 'public',
+        typeName: 'LedgerTxStatus',
+        members: ['PENDING', 'SUCCESS', 'FAILED', 'RETRYING', 'REVERSED'],
+      }),
+      this.createNativeEnumType({
+        schema: 'public',
+        typeName: 'LedgerTxType',
+        members: [
+          'SALARY_PAY_IN',
+          'WALLET_ALLOCATION',
+          'WALLET_TO_SALARY',
+          'BENEFICIARY_TRANSFER',
+          'FEE',
+          'REVERSAL',
+        ],
+      }),
+      this.createNativeEnumType({
+        schema: 'public',
+        typeName: 'SplitDestinationType',
+        members: ['WALLET', 'BENEFICIARY'],
+      }),
+      this.createNativeEnumType({
+        schema: 'public',
+        typeName: 'SplitExecutionStatus',
+        members: ['PENDING', 'SUCCESS', 'PARTIALLY_COMPLETED', 'FAILED'],
+      }),
+      this.createNativeEnumType({
+        schema: 'public',
+        typeName: 'SplitItemStatus',
+        members: ['SUCCESS', 'PENDING', 'FAILED', 'SKIPPED_INSUFFICIENT_FUNDS', 'REVERSED'],
+      }),
+      this.createNativeEnumType({
+        schema: 'public',
+        typeName: 'SplitRuleStatus',
+        members: ['DRAFT', 'ACTIVE', 'PAUSED'],
+      }),
+      this.createNativeEnumType({
+        schema: 'public',
+        typeName: 'SplitTriggerType',
+        members: ['AUTOMATIC', 'MANUAL'],
+      }),
+      this.createNativeEnumType({
+        schema: 'public',
+        typeName: 'WalletCategory',
+        members: [
+          'SAVINGS',
+          'EMERGENCY',
+          'RENT',
+          'BILLS',
+          'EDUCATION',
+          'TRAVEL',
+          'INVESTMENT',
+          'OTHER',
+        ],
+      }),
+      this.dropConstraint({
+        schema: 'public',
+        table: 'LedgerEntry',
+        constraint: 'LedgerEntry_accountId_fkey',
+        kind: 'foreignKey',
+      }),
+      this.dropConstraint({
+        schema: 'public',
+        table: 'LedgerEntry',
+        constraint: 'LedgerEntry_journalTransactionId_fkey',
+        kind: 'foreignKey',
+      }),
+      this.dropColumn({ schema: 'public', table: 'LedgerEntry', column: 'amountMinor' }),
+      this.dropTable({ schema: 'public', table: 'LedgerAccount' }),
+      this.dropTable({ schema: 'public', table: 'JournalTransaction' }),
+      this.dropIndex({
+        schema: 'public',
+        table: 'LedgerEntry',
+        index: 'LedgerEntry_accountId_createdAt_idx',
+      }),
+      this.dropIndex({
+        schema: 'public',
+        table: 'LedgerEntry',
+        index: 'LedgerEntry_journalTransactionId_idx',
+      }),
+      this.dropColumn({ schema: 'public', table: 'LedgerEntry', column: 'journalTransactionId' }),
+      this.dropNativeEnumType({ schema: 'public', typeName: 'EntryDirection' }),
+      this.dropNativeEnumType({ schema: 'public', typeName: 'TransactionStatus' }),
+      this.createTable({
+        schema: 'public',
+        table: 'Beneficiary',
+        columns: [
+          col('accountName', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('accountNumber', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('bankCode', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('bankName', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('category', '"BeneficiaryCategory"', {
+            notNull: true,
+            codecRef: { codecId: 'pg/enum@1', typeParams: { typeName: 'BeneficiaryCategory' } },
+          }),
+          col('createdAt', 'timestamp(3)', {
+            notNull: true,
+            default: fn(sql`now()`),
+            codecRef: { codecId: 'pg/timestamp-date@1', typeParams: { precision: 3 } },
+          }),
+          col('id', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('isDeleted', 'bool', {
+            notNull: true,
+            default: lit(false),
+            codecRef: { codecId: 'pg/bool@1' },
+          }),
+          col('name', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('narration', 'text', { codecRef: { codecId: 'pg/text@1' } }),
+          col('recipientCode', 'text', { codecRef: { codecId: 'pg/text@1' } }),
+          col('updatedAt', 'timestamp(3)', {
+            notNull: true,
+            codecRef: { codecId: 'pg/timestamp-date@1', typeParams: { precision: 3 } },
+          }),
+          col('userId', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+        ],
+        constraints: [primaryKey(['id'])],
+      }),
+      this.createTable({
+        schema: 'public',
+        table: 'LedgerTransaction',
+        columns: [
+          col('amount', 'int8', { notNull: true, codecRef: { codecId: 'pg/int8@1' } }),
+          col('createdAt', 'timestamp(3)', {
+            notNull: true,
+            default: fn(sql`now()`),
+            codecRef: { codecId: 'pg/timestamp-date@1', typeParams: { precision: 3 } },
+          }),
+          col('currency', 'text', {
+            notNull: true,
+            default: lit('NGN'),
+            codecRef: { codecId: 'pg/text@1' },
+          }),
+          col('description', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('id', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('idempotencyKey', 'text', { codecRef: { codecId: 'pg/text@1' } }),
+          col('metadata', 'jsonb', { codecRef: { codecId: 'pg/jsonb@1' } }),
+          col('providerReference', 'text', { codecRef: { codecId: 'pg/text@1' } }),
+          col('reference', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('status', '"LedgerTxStatus"', {
+            notNull: true,
+            default: lit('PENDING'),
+            codecRef: { codecId: 'pg/enum@1', typeParams: { typeName: 'LedgerTxStatus' } },
+          }),
+          col('type', '"LedgerTxType"', {
+            notNull: true,
+            codecRef: { codecId: 'pg/enum@1', typeParams: { typeName: 'LedgerTxType' } },
+          }),
+          col('updatedAt', 'timestamp(3)', {
+            notNull: true,
+            codecRef: { codecId: 'pg/timestamp-date@1', typeParams: { precision: 3 } },
+          }),
+          col('userId', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+        ],
+        constraints: [primaryKey(['id'])],
+      }),
+      this.createTable({
+        schema: 'public',
+        table: 'SalaryAccount',
+        columns: [
+          col('accountName', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('accountNumber', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('bankCode', 'text', { codecRef: { codecId: 'pg/text@1' } }),
+          col('bankName', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('createdAt', 'timestamp(3)', {
+            notNull: true,
+            default: fn(sql`now()`),
+            codecRef: { codecId: 'pg/timestamp-date@1', typeParams: { precision: 3 } },
+          }),
+          col('currency', 'text', {
+            notNull: true,
+            default: lit('NGN'),
+            codecRef: { codecId: 'pg/text@1' },
+          }),
+          col('expectedSalaryDay', 'int4', { codecRef: { codecId: 'pg/int4@1' } }),
+          col('id', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('provider', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('providerReference', 'text', { codecRef: { codecId: 'pg/text@1' } }),
+          col('status', 'text', {
+            notNull: true,
+            default: lit('ACTIVE'),
+            codecRef: { codecId: 'pg/text@1' },
+          }),
+          col('updatedAt', 'timestamp(3)', {
+            notNull: true,
+            codecRef: { codecId: 'pg/timestamp-date@1', typeParams: { precision: 3 } },
+          }),
+          col('userId', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+        ],
+        constraints: [primaryKey(['id'])],
+      }),
+      this.createTable({
+        schema: 'public',
+        table: 'SplitExecution',
+        columns: [
+          col('allocatedWallets', 'int8', {
+            notNull: true,
+            default: lit('0'),
+            codecRef: { codecId: 'pg/int8@1' },
+          }),
+          col('createdAt', 'timestamp(3)', {
+            notNull: true,
+            default: fn(sql`now()`),
+            codecRef: { codecId: 'pg/timestamp-date@1', typeParams: { precision: 3 } },
+          }),
+          col('id', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('idempotencyKey', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('reference', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('remainingSalary', 'int8', {
+            notNull: true,
+            default: lit('0'),
+            codecRef: { codecId: 'pg/int8@1' },
+          }),
+          col('salaryAmount', 'int8', { notNull: true, codecRef: { codecId: 'pg/int8@1' } }),
+          col('sourceTransactionId', 'text', { codecRef: { codecId: 'pg/text@1' } }),
+          col('status', '"SplitExecutionStatus"', {
+            notNull: true,
+            default: lit('PENDING'),
+            codecRef: { codecId: 'pg/enum@1', typeParams: { typeName: 'SplitExecutionStatus' } },
+          }),
+          col('transferredOut', 'int8', {
+            notNull: true,
+            default: lit('0'),
+            codecRef: { codecId: 'pg/int8@1' },
+          }),
+          col('triggerType', '"SplitTriggerType"', {
+            notNull: true,
+            codecRef: { codecId: 'pg/enum@1', typeParams: { typeName: 'SplitTriggerType' } },
+          }),
+          col('triggeredByAdminId', 'text', { codecRef: { codecId: 'pg/text@1' } }),
+          col('updatedAt', 'timestamp(3)', {
+            notNull: true,
+            codecRef: { codecId: 'pg/timestamp-date@1', typeParams: { precision: 3 } },
+          }),
+          col('userId', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+        ],
+        constraints: [primaryKey(['id'])],
+      }),
+      this.createTable({
+        schema: 'public',
+        table: 'SplitExecutionItem',
+        columns: [
+          col('actualAmount', 'int8', {
+            notNull: true,
+            default: lit('0'),
+            codecRef: { codecId: 'pg/int8@1' },
+          }),
+          col('allocationMethod', '"AllocationMethod"', {
+            notNull: true,
+            codecRef: { codecId: 'pg/enum@1', typeParams: { typeName: 'AllocationMethod' } },
+          }),
+          col('availableAtStep', 'int8', { notNull: true, codecRef: { codecId: 'pg/int8@1' } }),
+          col('createdAt', 'timestamp(3)', {
+            notNull: true,
+            default: fn(sql`now()`),
+            codecRef: { codecId: 'pg/timestamp-date@1', typeParams: { precision: 3 } },
+          }),
+          col('destinationId', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('destinationName', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('destinationType', '"SplitDestinationType"', {
+            notNull: true,
+            codecRef: { codecId: 'pg/enum@1', typeParams: { typeName: 'SplitDestinationType' } },
+          }),
+          col('id', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('ledgerTransactionId', 'text', { codecRef: { codecId: 'pg/text@1' } }),
+          col('priority', 'int4', { notNull: true, codecRef: { codecId: 'pg/int4@1' } }),
+          col('reason', 'text', { codecRef: { codecId: 'pg/text@1' } }),
+          col('requestedAmount', 'int8', { notNull: true, codecRef: { codecId: 'pg/int8@1' } }),
+          col('ruleName', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('splitExecutionId', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('splitRuleId', 'text', { codecRef: { codecId: 'pg/text@1' } }),
+          col('status', '"SplitItemStatus"', {
+            notNull: true,
+            codecRef: { codecId: 'pg/enum@1', typeParams: { typeName: 'SplitItemStatus' } },
+          }),
+          col('transferReference', 'text', { codecRef: { codecId: 'pg/text@1' } }),
+          col('updatedAt', 'timestamp(3)', {
+            notNull: true,
+            codecRef: { codecId: 'pg/timestamp-date@1', typeParams: { precision: 3 } },
+          }),
+        ],
+        constraints: [primaryKey(['id'])],
+      }),
+      this.createTable({
+        schema: 'public',
+        table: 'SplitRule',
+        columns: [
+          col('allocationMethod', '"AllocationMethod"', {
+            notNull: true,
+            codecRef: { codecId: 'pg/enum@1', typeParams: { typeName: 'AllocationMethod' } },
+          }),
+          col('allocationValue', 'int8', { notNull: true, codecRef: { codecId: 'pg/int8@1' } }),
+          col('beneficiaryId', 'text', { codecRef: { codecId: 'pg/text@1' } }),
+          col('createdAt', 'timestamp(3)', {
+            notNull: true,
+            default: fn(sql`now()`),
+            codecRef: { codecId: 'pg/timestamp-date@1', typeParams: { precision: 3 } },
+          }),
+          col('destinationType', '"SplitDestinationType"', {
+            notNull: true,
+            codecRef: { codecId: 'pg/enum@1', typeParams: { typeName: 'SplitDestinationType' } },
+          }),
+          col('id', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('isDeleted', 'bool', {
+            notNull: true,
+            default: lit(false),
+            codecRef: { codecId: 'pg/bool@1' },
+          }),
+          col('name', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('priority', 'int4', { notNull: true, codecRef: { codecId: 'pg/int4@1' } }),
+          col('status', '"SplitRuleStatus"', {
+            notNull: true,
+            default: lit('DRAFT'),
+            codecRef: { codecId: 'pg/enum@1', typeParams: { typeName: 'SplitRuleStatus' } },
+          }),
+          col('updatedAt', 'timestamp(3)', {
+            notNull: true,
+            codecRef: { codecId: 'pg/timestamp-date@1', typeParams: { precision: 3 } },
+          }),
+          col('userId', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('walletId', 'text', { codecRef: { codecId: 'pg/text@1' } }),
+        ],
+        constraints: [primaryKey(['id'])],
+      }),
+      this.createTable({
+        schema: 'public',
+        table: 'Wallet',
+        columns: [
+          col('category', '"WalletCategory"', {
+            notNull: true,
+            codecRef: { codecId: 'pg/enum@1', typeParams: { typeName: 'WalletCategory' } },
+          }),
+          col('createdAt', 'timestamp(3)', {
+            notNull: true,
+            default: fn(sql`now()`),
+            codecRef: { codecId: 'pg/timestamp-date@1', typeParams: { precision: 3 } },
+          }),
+          col('currency', 'text', {
+            notNull: true,
+            default: lit('NGN'),
+            codecRef: { codecId: 'pg/text@1' },
+          }),
+          col('description', 'text', { codecRef: { codecId: 'pg/text@1' } }),
+          col('id', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('name', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('targetAmount', 'int8', { codecRef: { codecId: 'pg/int8@1' } }),
+          col('updatedAt', 'timestamp(3)', {
+            notNull: true,
+            codecRef: { codecId: 'pg/timestamp-date@1', typeParams: { precision: 3 } },
+          }),
+          col('userId', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+        ],
+        constraints: [primaryKey(['id'])],
+      }),
+      this.alterColumnType({
+        schema: 'public',
+        table: 'LedgerEntry',
+        column: 'direction',
+        type: '"LedgerDirection"',
+      }),
+      this.addRequiredColumnToEmptyTable({
+        schema: 'public',
+        table: 'LedgerEntry',
+        column: 'accountType',
+        type: '"LedgerAccountType"',
+      }),
+      this.addColumnWithTemporaryDefault({
+        schema: 'public',
+        table: 'LedgerEntry',
+        column: 'amount',
+        type: 'int8',
+        temporaryDefault: sql`0`,
+      }),
+      this.addRequiredColumnToEmptyTable({
+        schema: 'public',
+        table: 'LedgerEntry',
+        column: 'ledgerTransactionId',
+        type: 'text',
+      }),
+      this.createIndex({
+        schema: 'public',
+        table: 'Beneficiary',
+        index: 'Beneficiary_userId_idx',
+        columns: ['userId'],
+      }),
+      this.createIndex({
+        schema: 'public',
+        table: 'LedgerEntry',
+        index: 'LedgerEntry_accountType_accountId_idx',
+        columns: ['accountType', 'accountId'],
+      }),
+      this.createIndex({
+        schema: 'public',
+        table: 'LedgerTransaction',
+        index: 'LedgerTransaction_idempotencyKey_key',
+        columns: ['idempotencyKey'],
+        extras: { unique: true },
+      }),
+      this.createIndex({
+        schema: 'public',
+        table: 'LedgerTransaction',
+        index: 'LedgerTransaction_reference_key',
+        columns: ['reference'],
+        extras: { unique: true },
+      }),
+      this.createIndex({
+        schema: 'public',
+        table: 'LedgerTransaction',
+        index: 'LedgerTransaction_userId_createdAt_idx',
+        columns: ['userId', 'createdAt'],
+      }),
+      this.createIndex({
+        schema: 'public',
+        table: 'SalaryAccount',
+        index: 'SalaryAccount_providerReference_key',
+        columns: ['providerReference'],
+        extras: { unique: true },
+      }),
+      this.createIndex({
+        schema: 'public',
+        table: 'SalaryAccount',
+        index: 'SalaryAccount_userId_key',
+        columns: ['userId'],
+        extras: { unique: true },
+      }),
+      this.createIndex({
+        schema: 'public',
+        table: 'SplitExecution',
+        index: 'SplitExecution_idempotencyKey_key',
+        columns: ['idempotencyKey'],
+        extras: { unique: true },
+      }),
+      this.createIndex({
+        schema: 'public',
+        table: 'SplitExecution',
+        index: 'SplitExecution_reference_key',
+        columns: ['reference'],
+        extras: { unique: true },
+      }),
+      this.createIndex({
+        schema: 'public',
+        table: 'SplitExecution',
+        index: 'SplitExecution_sourceTransactionId_key',
+        columns: ['sourceTransactionId'],
+        extras: { unique: true },
+      }),
+      this.createIndex({
+        schema: 'public',
+        table: 'SplitExecution',
+        index: 'SplitExecution_userId_createdAt_idx',
+        columns: ['userId', 'createdAt'],
+      }),
+      this.createIndex({
+        schema: 'public',
+        table: 'SplitExecutionItem',
+        index: 'SplitExecutionItem_splitExecutionId_idx',
+        columns: ['splitExecutionId'],
+      }),
+      this.createIndex({
+        schema: 'public',
+        table: 'SplitExecutionItem',
+        index: 'SplitExecutionItem_transferReference_key',
+        columns: ['transferReference'],
+        extras: { unique: true },
+      }),
+      this.createIndex({
+        schema: 'public',
+        table: 'SplitRule',
+        index: 'SplitRule_beneficiaryId_key',
+        columns: ['beneficiaryId'],
+        extras: { unique: true },
+      }),
+      this.createIndex({
+        schema: 'public',
+        table: 'SplitRule',
+        index: 'SplitRule_userId_status_priority_idx',
+        columns: ['userId', 'status', 'priority'],
+      }),
+      this.createIndex({
+        schema: 'public',
+        table: 'SplitRule',
+        index: 'SplitRule_walletId_key',
+        columns: ['walletId'],
+        extras: { unique: true },
+      }),
+      this.createIndex({
+        schema: 'public',
+        table: 'Wallet',
+        index: 'Wallet_userId_idx',
+        columns: ['userId'],
+      }),
+      this.addForeignKey({
+        schema: 'public',
+        table: 'Beneficiary',
+        foreignKey: {
+          name: 'Beneficiary_userId_fkey',
+          columns: ['userId'],
+          references: { schema: 'public', table: 'User', columns: ['id'] },
+          onDelete: 'cascade',
+          onUpdate: 'cascade',
+        },
+      }),
+      this.addForeignKey({
+        schema: 'public',
+        table: 'LedgerTransaction',
+        foreignKey: {
+          name: 'LedgerTransaction_userId_fkey',
+          columns: ['userId'],
+          references: { schema: 'public', table: 'User', columns: ['id'] },
+          onDelete: 'cascade',
+          onUpdate: 'cascade',
+        },
+      }),
+      this.addForeignKey({
+        schema: 'public',
+        table: 'LedgerEntry',
+        foreignKey: {
+          name: 'LedgerEntry_ledgerTransactionId_fkey',
+          columns: ['ledgerTransactionId'],
+          references: { schema: 'public', table: 'LedgerTransaction', columns: ['id'] },
+          onDelete: 'restrict',
+          onUpdate: 'cascade',
+        },
+      }),
+      this.addForeignKey({
+        schema: 'public',
+        table: 'SalaryAccount',
+        foreignKey: {
+          name: 'SalaryAccount_userId_fkey',
+          columns: ['userId'],
+          references: { schema: 'public', table: 'User', columns: ['id'] },
+          onDelete: 'cascade',
+          onUpdate: 'cascade',
+        },
+      }),
+      this.addForeignKey({
+        schema: 'public',
+        table: 'SplitExecution',
+        foreignKey: {
+          name: 'SplitExecution_userId_fkey',
+          columns: ['userId'],
+          references: { schema: 'public', table: 'User', columns: ['id'] },
+          onDelete: 'cascade',
+          onUpdate: 'cascade',
+        },
+      }),
+      this.addForeignKey({
+        schema: 'public',
+        table: 'SplitExecutionItem',
+        foreignKey: {
+          name: 'SplitExecutionItem_splitExecutionId_fkey',
+          columns: ['splitExecutionId'],
+          references: { schema: 'public', table: 'SplitExecution', columns: ['id'] },
+          onDelete: 'cascade',
+          onUpdate: 'cascade',
+        },
+      }),
+      this.addForeignKey({
+        schema: 'public',
+        table: 'SplitRule',
+        foreignKey: {
+          name: 'SplitRule_beneficiaryId_fkey',
+          columns: ['beneficiaryId'],
+          references: { schema: 'public', table: 'Beneficiary', columns: ['id'] },
+          onDelete: 'setNull',
+          onUpdate: 'cascade',
+        },
+      }),
+      this.addForeignKey({
+        schema: 'public',
+        table: 'SplitRule',
+        foreignKey: {
+          name: 'SplitRule_userId_fkey',
+          columns: ['userId'],
+          references: { schema: 'public', table: 'User', columns: ['id'] },
+          onDelete: 'cascade',
+          onUpdate: 'cascade',
+        },
+      }),
+      this.addForeignKey({
+        schema: 'public',
+        table: 'SplitRule',
+        foreignKey: {
+          name: 'SplitRule_walletId_fkey',
+          columns: ['walletId'],
+          references: { schema: 'public', table: 'Wallet', columns: ['id'] },
+          onDelete: 'setNull',
+          onUpdate: 'cascade',
+        },
+      }),
+      this.addForeignKey({
+        schema: 'public',
+        table: 'Wallet',
+        foreignKey: {
+          name: 'Wallet_userId_fkey',
+          columns: ['userId'],
+          references: { schema: 'public', table: 'User', columns: ['id'] },
+          onDelete: 'cascade',
+          onUpdate: 'cascade',
+        },
+      }),
+    ];
+  }
+}
+
+MigrationCLI.run(import.meta.url, M);

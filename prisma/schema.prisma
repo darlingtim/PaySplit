@@ -52,11 +52,13 @@ enum BeneficiaryCategory {
 }
 
 enum LedgerAccountType {
+  EXTERNAL_CLEARING
+  SALARY_COLLECTION
+  WALLET
+  FEES
   EXTERNAL_SYSTEM
   SALARY_ACCOUNT
-  WALLET
   BENEFICIARY_CLEARING
-  FEES
 }
 
 enum LedgerDirection {

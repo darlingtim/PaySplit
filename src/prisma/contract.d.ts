@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'4de5483ff4963123784bddca34cb06d843e800269dcc8b2707267ae9657a1a68'>;
+  StorageHashBase<'d68ea3ecb5688cab0de52422b2f4c5554b9460217a1c11ffa85025f9f51d96a4'>;
 export type ExecutionHash =
   ExecutionHashBase<'4c4c728b56d77ec8704cdca89f3088b60a704d7b4c8ef611aac9f330a6bccc6b'>;
 export type ProfileHash =
@@ -308,9 +308,21 @@ type FieldTypeOverrides = {
       readonly LedgerEntry: {
         readonly accountType: {
           readonly output:
-            'EXTERNAL_SYSTEM' | 'SALARY_ACCOUNT' | 'WALLET' | 'BENEFICIARY_CLEARING' | 'FEES';
+            | 'EXTERNAL_CLEARING'
+            | 'SALARY_COLLECTION'
+            | 'WALLET'
+            | 'FEES'
+            | 'EXTERNAL_SYSTEM'
+            | 'SALARY_ACCOUNT'
+            | 'BENEFICIARY_CLEARING';
           readonly input:
-            'EXTERNAL_SYSTEM' | 'SALARY_ACCOUNT' | 'WALLET' | 'BENEFICIARY_CLEARING' | 'FEES';
+            | 'EXTERNAL_CLEARING'
+            | 'SALARY_COLLECTION'
+            | 'WALLET'
+            | 'FEES'
+            | 'EXTERNAL_SYSTEM'
+            | 'SALARY_ACCOUNT'
+            | 'BENEFICIARY_CLEARING';
         };
         readonly direction: {
           readonly output: 'DEBIT' | 'CREDIT';
@@ -460,9 +472,21 @@ type ColumnTypeOverrides = {
     readonly LedgerEntry: {
       readonly accountType: {
         readonly output:
-          'EXTERNAL_SYSTEM' | 'SALARY_ACCOUNT' | 'WALLET' | 'BENEFICIARY_CLEARING' | 'FEES';
+          | 'EXTERNAL_CLEARING'
+          | 'SALARY_COLLECTION'
+          | 'WALLET'
+          | 'FEES'
+          | 'EXTERNAL_SYSTEM'
+          | 'SALARY_ACCOUNT'
+          | 'BENEFICIARY_CLEARING';
         readonly input:
-          'EXTERNAL_SYSTEM' | 'SALARY_ACCOUNT' | 'WALLET' | 'BENEFICIARY_CLEARING' | 'FEES';
+          | 'EXTERNAL_CLEARING'
+          | 'SALARY_COLLECTION'
+          | 'WALLET'
+          | 'FEES'
+          | 'EXTERNAL_SYSTEM'
+          | 'SALARY_ACCOUNT'
+          | 'BENEFICIARY_CLEARING';
       };
       readonly direction: {
         readonly output: 'DEBIT' | 'CREDIT';
@@ -2508,11 +2532,13 @@ type ContractBase = Omit<
             readonly LedgerAccountType: {
               readonly kind: 'valueSet';
               readonly values: readonly [
+                'EXTERNAL_CLEARING',
+                'SALARY_COLLECTION',
+                'WALLET',
+                'FEES',
                 'EXTERNAL_SYSTEM',
                 'SALARY_ACCOUNT',
-                'WALLET',
                 'BENEFICIARY_CLEARING',
-                'FEES',
               ];
             };
             readonly LedgerDirection: {

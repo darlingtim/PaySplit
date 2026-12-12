@@ -1,0 +1,2844 @@
+[
+  {
+    "id": "createNativeEnumType.AllocationMethod",
+    "label": "Create enum type \"AllocationMethod\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "AllocationMethod"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"AllocationMethod\"",
+        "sql": "CREATE TYPE \"public\".\"AllocationMethod\" AS ENUM ('FIXED', 'PERCENTAGE')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "createNativeEnumType.BeneficiaryCategory",
+    "label": "Create enum type \"BeneficiaryCategory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "BeneficiaryCategory"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"BeneficiaryCategory\"",
+        "sql": "CREATE TYPE \"public\".\"BeneficiaryCategory\" AS ENUM ('FAMILY', 'PERSONAL', 'RENT', 'UTILITIES', 'EDUCATION', 'BILLS', 'OTHER')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "addNativeEnumValue.LedgerAccountType.EXTERNAL_SYSTEM",
+    "label": "Add value \"EXTERNAL_SYSTEM\" to enum type \"LedgerAccountType\"",
+    "summary": "Adds value \"EXTERNAL_SYSTEM\" to enum type \"LedgerAccountType\". A newly added enum value cannot be used until the transaction that adds it commits, so a migration that both appends a value and uses it in the same step will fail at apply.",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "LedgerAccountType"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure enum type \"LedgerAccountType\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_type\" AS \"t\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"t\".\"typtype\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LedgerAccountType",
+          "e"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "enum type \"LedgerAccountType\""
+        }
+      },
+      {
+        "description": "ensure value \"EXTERNAL_SYSTEM\" is absent from enum type \"LedgerAccountType\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_enum\" AS \"e\" INNER JOIN \"pg_type\" AS \"t\" ON \"t\".\"oid\" = \"e\".\"enumtypid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"e\".\"enumlabel\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LedgerAccountType",
+          "EXTERNAL_SYSTEM"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "value \"EXTERNAL_SYSTEM\" in enum type \"LedgerAccountType\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add value \"EXTERNAL_SYSTEM\" to enum type \"LedgerAccountType\"",
+        "sql": "ALTER TYPE \"public\".\"LedgerAccountType\" ADD VALUE 'EXTERNAL_SYSTEM'"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify value \"EXTERNAL_SYSTEM\" exists on enum type \"LedgerAccountType\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_enum\" AS \"e\" INNER JOIN \"pg_type\" AS \"t\" ON \"t\".\"oid\" = \"e\".\"enumtypid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"e\".\"enumlabel\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LedgerAccountType",
+          "EXTERNAL_SYSTEM"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "value \"EXTERNAL_SYSTEM\" in enum type \"LedgerAccountType\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "addNativeEnumValue.LedgerAccountType.SALARY_ACCOUNT",
+    "label": "Add value \"SALARY_ACCOUNT\" to enum type \"LedgerAccountType\"",
+    "summary": "Adds value \"SALARY_ACCOUNT\" to enum type \"LedgerAccountType\". A newly added enum value cannot be used until the transaction that adds it commits, so a migration that both appends a value and uses it in the same step will fail at apply.",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "LedgerAccountType"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure enum type \"LedgerAccountType\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_type\" AS \"t\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"t\".\"typtype\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LedgerAccountType",
+          "e"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "enum type \"LedgerAccountType\""
+        }
+      },
+      {
+        "description": "ensure value \"SALARY_ACCOUNT\" is absent from enum type \"LedgerAccountType\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_enum\" AS \"e\" INNER JOIN \"pg_type\" AS \"t\" ON \"t\".\"oid\" = \"e\".\"enumtypid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"e\".\"enumlabel\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LedgerAccountType",
+          "SALARY_ACCOUNT"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "value \"SALARY_ACCOUNT\" in enum type \"LedgerAccountType\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add value \"SALARY_ACCOUNT\" to enum type \"LedgerAccountType\"",
+        "sql": "ALTER TYPE \"public\".\"LedgerAccountType\" ADD VALUE 'SALARY_ACCOUNT'"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify value \"SALARY_ACCOUNT\" exists on enum type \"LedgerAccountType\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_enum\" AS \"e\" INNER JOIN \"pg_type\" AS \"t\" ON \"t\".\"oid\" = \"e\".\"enumtypid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"e\".\"enumlabel\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LedgerAccountType",
+          "SALARY_ACCOUNT"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "value \"SALARY_ACCOUNT\" in enum type \"LedgerAccountType\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "addNativeEnumValue.LedgerAccountType.BENEFICIARY_CLEARING",
+    "label": "Add value \"BENEFICIARY_CLEARING\" to enum type \"LedgerAccountType\"",
+    "summary": "Adds value \"BENEFICIARY_CLEARING\" to enum type \"LedgerAccountType\". A newly added enum value cannot be used until the transaction that adds it commits, so a migration that both appends a value and uses it in the same step will fail at apply.",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "LedgerAccountType"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure enum type \"LedgerAccountType\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_type\" AS \"t\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"t\".\"typtype\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LedgerAccountType",
+          "e"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "enum type \"LedgerAccountType\""
+        }
+      },
+      {
+        "description": "ensure value \"BENEFICIARY_CLEARING\" is absent from enum type \"LedgerAccountType\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_enum\" AS \"e\" INNER JOIN \"pg_type\" AS \"t\" ON \"t\".\"oid\" = \"e\".\"enumtypid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"e\".\"enumlabel\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LedgerAccountType",
+          "BENEFICIARY_CLEARING"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "value \"BENEFICIARY_CLEARING\" in enum type \"LedgerAccountType\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add value \"BENEFICIARY_CLEARING\" to enum type \"LedgerAccountType\"",
+        "sql": "ALTER TYPE \"public\".\"LedgerAccountType\" ADD VALUE 'BENEFICIARY_CLEARING'"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify value \"BENEFICIARY_CLEARING\" exists on enum type \"LedgerAccountType\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_enum\" AS \"e\" INNER JOIN \"pg_type\" AS \"t\" ON \"t\".\"oid\" = \"e\".\"enumtypid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"t\".\"typnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"t\".\"typname\" = $2 AND \"e\".\"enumlabel\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LedgerAccountType",
+          "BENEFICIARY_CLEARING"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "value \"BENEFICIARY_CLEARING\" in enum type \"LedgerAccountType\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "createNativeEnumType.LedgerDirection",
+    "label": "Create enum type \"LedgerDirection\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "LedgerDirection"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"LedgerDirection\"",
+        "sql": "CREATE TYPE \"public\".\"LedgerDirection\" AS ENUM ('DEBIT', 'CREDIT')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "createNativeEnumType.LedgerTxStatus",
+    "label": "Create enum type \"LedgerTxStatus\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "LedgerTxStatus"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"LedgerTxStatus\"",
+        "sql": "CREATE TYPE \"public\".\"LedgerTxStatus\" AS ENUM ('PENDING', 'SUCCESS', 'FAILED', 'RETRYING', 'REVERSED')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "createNativeEnumType.LedgerTxType",
+    "label": "Create enum type \"LedgerTxType\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "LedgerTxType"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"LedgerTxType\"",
+        "sql": "CREATE TYPE \"public\".\"LedgerTxType\" AS ENUM ('SALARY_PAY_IN', 'WALLET_ALLOCATION', 'WALLET_TO_SALARY', 'BENEFICIARY_TRANSFER', 'FEE', 'REVERSAL')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "createNativeEnumType.SplitDestinationType",
+    "label": "Create enum type \"SplitDestinationType\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "SplitDestinationType"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"SplitDestinationType\"",
+        "sql": "CREATE TYPE \"public\".\"SplitDestinationType\" AS ENUM ('WALLET', 'BENEFICIARY')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "createNativeEnumType.SplitExecutionStatus",
+    "label": "Create enum type \"SplitExecutionStatus\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "SplitExecutionStatus"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"SplitExecutionStatus\"",
+        "sql": "CREATE TYPE \"public\".\"SplitExecutionStatus\" AS ENUM ('PENDING', 'SUCCESS', 'PARTIALLY_COMPLETED', 'FAILED')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "createNativeEnumType.SplitItemStatus",
+    "label": "Create enum type \"SplitItemStatus\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "SplitItemStatus"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"SplitItemStatus\"",
+        "sql": "CREATE TYPE \"public\".\"SplitItemStatus\" AS ENUM ('SUCCESS', 'PENDING', 'FAILED', 'SKIPPED_INSUFFICIENT_FUNDS', 'REVERSED')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "createNativeEnumType.SplitRuleStatus",
+    "label": "Create enum type \"SplitRuleStatus\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "SplitRuleStatus"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"SplitRuleStatus\"",
+        "sql": "CREATE TYPE \"public\".\"SplitRuleStatus\" AS ENUM ('DRAFT', 'ACTIVE', 'PAUSED')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "createNativeEnumType.SplitTriggerType",
+    "label": "Create enum type \"SplitTriggerType\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "SplitTriggerType"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"SplitTriggerType\"",
+        "sql": "CREATE TYPE \"public\".\"SplitTriggerType\" AS ENUM ('AUTOMATIC', 'MANUAL')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "createNativeEnumType.WalletCategory",
+    "label": "Create enum type \"WalletCategory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "WalletCategory"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create enum type \"WalletCategory\"",
+        "sql": "CREATE TYPE \"public\".\"WalletCategory\" AS ENUM ('SAVINGS', 'EMERGENCY', 'RENT', 'BILLS', 'EDUCATION', 'TRAVEL', 'INVESTMENT', 'OTHER')",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "dropConstraint.LedgerEntry.LedgerEntry_accountId_fkey",
+    "label": "Drop constraint \"LedgerEntry_accountId_fkey\" on \"LedgerEntry\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "LedgerEntry_accountId_fkey",
+        "table": "LedgerEntry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"LedgerEntry_accountId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "LedgerEntry_accountId_fkey",
+          "public",
+          "\"public\".\"LedgerEntry\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"LedgerEntry_accountId_fkey\" on \"LedgerEntry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"LedgerEntry_accountId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"LedgerEntry\" DROP CONSTRAINT \"LedgerEntry_accountId_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"LedgerEntry_accountId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "LedgerEntry_accountId_fkey",
+          "public",
+          "\"public\".\"LedgerEntry\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"LedgerEntry_accountId_fkey\" on \"LedgerEntry\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropConstraint.LedgerEntry.LedgerEntry_journalTransactionId_fkey",
+    "label": "Drop constraint \"LedgerEntry_journalTransactionId_fkey\" on \"LedgerEntry\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "LedgerEntry_journalTransactionId_fkey",
+        "table": "LedgerEntry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"LedgerEntry_journalTransactionId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "LedgerEntry_journalTransactionId_fkey",
+          "public",
+          "\"public\".\"LedgerEntry\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"LedgerEntry_journalTransactionId_fkey\" on \"LedgerEntry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"LedgerEntry_journalTransactionId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"LedgerEntry\" DROP CONSTRAINT \"LedgerEntry_journalTransactionId_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"LedgerEntry_journalTransactionId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "LedgerEntry_journalTransactionId_fkey",
+          "public",
+          "\"public\".\"LedgerEntry\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"LedgerEntry_journalTransactionId_fkey\" on \"LedgerEntry\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.LedgerEntry.amountMinor",
+    "label": "Drop column \"amountMinor\" from \"LedgerEntry\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "amountMinor",
+        "table": "LedgerEntry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"amountMinor\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LedgerEntry",
+          "amountMinor"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"amountMinor\" on \"LedgerEntry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"amountMinor\"",
+        "sql": "ALTER TABLE \"public\".\"LedgerEntry\" DROP COLUMN \"amountMinor\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"amountMinor\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LedgerEntry",
+          "amountMinor"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"amountMinor\" on \"LedgerEntry\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropTable.LedgerAccount",
+    "label": "Drop table \"LedgerAccount\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "LedgerAccount"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"LedgerAccount\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"LedgerAccount\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"LedgerAccount\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop table \"LedgerAccount\"",
+        "sql": "DROP TABLE \"public\".\"LedgerAccount\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"LedgerAccount\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"LedgerAccount\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"LedgerAccount\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropTable.JournalTransaction",
+    "label": "Drop table \"JournalTransaction\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "JournalTransaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"JournalTransaction\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"JournalTransaction\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"JournalTransaction\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop table \"JournalTransaction\"",
+        "sql": "DROP TABLE \"public\".\"JournalTransaction\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"JournalTransaction\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"JournalTransaction\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"JournalTransaction\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropIndex.LedgerEntry.LedgerEntry_accountId_createdAt_idx",
+    "label": "Drop index \"LedgerEntry_accountId_createdAt_idx\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "LedgerEntry_accountId_createdAt_idx",
+        "table": "LedgerEntry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"LedgerEntry_accountId_createdAt_idx\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"LedgerEntry_accountId_createdAt_idx\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"LedgerEntry_accountId_createdAt_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop index \"LedgerEntry_accountId_createdAt_idx\"",
+        "sql": "DROP INDEX \"public\".\"LedgerEntry_accountId_createdAt_idx\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"LedgerEntry_accountId_createdAt_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"LedgerEntry_accountId_createdAt_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"LedgerEntry_accountId_createdAt_idx\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropIndex.LedgerEntry.LedgerEntry_journalTransactionId_idx",
+    "label": "Drop index \"LedgerEntry_journalTransactionId_idx\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "LedgerEntry_journalTransactionId_idx",
+        "table": "LedgerEntry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"LedgerEntry_journalTransactionId_idx\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"LedgerEntry_journalTransactionId_idx\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"LedgerEntry_journalTransactionId_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop index \"LedgerEntry_journalTransactionId_idx\"",
+        "sql": "DROP INDEX \"public\".\"LedgerEntry_journalTransactionId_idx\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"LedgerEntry_journalTransactionId_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"LedgerEntry_journalTransactionId_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"LedgerEntry_journalTransactionId_idx\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.LedgerEntry.journalTransactionId",
+    "label": "Drop column \"journalTransactionId\" from \"LedgerEntry\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "journalTransactionId",
+        "table": "LedgerEntry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"journalTransactionId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LedgerEntry",
+          "journalTransactionId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"journalTransactionId\" on \"LedgerEntry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"journalTransactionId\"",
+        "sql": "ALTER TABLE \"public\".\"LedgerEntry\" DROP COLUMN \"journalTransactionId\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"journalTransactionId\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LedgerEntry",
+          "journalTransactionId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"journalTransactionId\" on \"LedgerEntry\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropNativeEnumType.EntryDirection",
+    "label": "Drop enum type \"EntryDirection\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "EntryDirection"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "drop enum type \"EntryDirection\"",
+        "sql": "DROP TYPE \"public\".\"EntryDirection\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "dropNativeEnumType.TransactionStatus",
+    "label": "Drop enum type \"TransactionStatus\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "type",
+        "name": "TransactionStatus"
+      }
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "drop enum type \"TransactionStatus\"",
+        "sql": "DROP TYPE \"public\".\"TransactionStatus\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.Beneficiary",
+    "label": "Create table \"Beneficiary\"",
+    "summary": "Creates table \"Beneficiary\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Beneficiary"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Beneficiary\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Beneficiary\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Beneficiary\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Beneficiary\"",
+        "sql": "CREATE TABLE \"public\".\"Beneficiary\" (\n  \"accountName\" text NOT NULL,\n  \"accountNumber\" text NOT NULL,\n  \"bankCode\" text NOT NULL,\n  \"bankName\" text NOT NULL,\n  \"category\" \"BeneficiaryCategory\" NOT NULL,\n  \"createdAt\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"isDeleted\" bool DEFAULT false NOT NULL,\n  \"name\" text NOT NULL,\n  \"narration\" text,\n  \"recipientCode\" text,\n  \"updatedAt\" timestamp(3) NOT NULL,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Beneficiary\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Beneficiary\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Beneficiary\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.LedgerTransaction",
+    "label": "Create table \"LedgerTransaction\"",
+    "summary": "Creates table \"LedgerTransaction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "LedgerTransaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"LedgerTransaction\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"LedgerTransaction\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"LedgerTransaction\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"LedgerTransaction\"",
+        "sql": "CREATE TABLE \"public\".\"LedgerTransaction\" (\n  \"amount\" int8 NOT NULL,\n  \"createdAt\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"currency\" text DEFAULT 'NGN' NOT NULL,\n  \"description\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"idempotencyKey\" text,\n  \"metadata\" jsonb,\n  \"providerReference\" text,\n  \"reference\" text NOT NULL,\n  \"status\" \"LedgerTxStatus\" DEFAULT 'PENDING'::\"LedgerTxStatus\" NOT NULL,\n  \"type\" \"LedgerTxType\" NOT NULL,\n  \"updatedAt\" timestamp(3) NOT NULL,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"LedgerTransaction\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"LedgerTransaction\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"LedgerTransaction\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.SalaryAccount",
+    "label": "Create table \"SalaryAccount\"",
+    "summary": "Creates table \"SalaryAccount\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "SalaryAccount"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"SalaryAccount\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SalaryAccount\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"SalaryAccount\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"SalaryAccount\"",
+        "sql": "CREATE TABLE \"public\".\"SalaryAccount\" (\n  \"accountName\" text NOT NULL,\n  \"accountNumber\" text NOT NULL,\n  \"bankCode\" text,\n  \"bankName\" text NOT NULL,\n  \"createdAt\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"currency\" text DEFAULT 'NGN' NOT NULL,\n  \"expectedSalaryDay\" int4,\n  \"id\" text NOT NULL,\n  \"provider\" text NOT NULL,\n  \"providerReference\" text,\n  \"status\" text DEFAULT 'ACTIVE' NOT NULL,\n  \"updatedAt\" timestamp(3) NOT NULL,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"SalaryAccount\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"SalaryAccount\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"SalaryAccount\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.SplitExecution",
+    "label": "Create table \"SplitExecution\"",
+    "summary": "Creates table \"SplitExecution\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "SplitExecution"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"SplitExecution\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SplitExecution\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"SplitExecution\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"SplitExecution\"",
+        "sql": "CREATE TABLE \"public\".\"SplitExecution\" (\n  \"allocatedWallets\" int8 DEFAULT '0'::int8 NOT NULL,\n  \"createdAt\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"idempotencyKey\" text NOT NULL,\n  \"reference\" text NOT NULL,\n  \"remainingSalary\" int8 DEFAULT '0'::int8 NOT NULL,\n  \"salaryAmount\" int8 NOT NULL,\n  \"sourceTransactionId\" text,\n  \"status\" \"SplitExecutionStatus\" DEFAULT 'PENDING'::\"SplitExecutionStatus\" NOT NULL,\n  \"transferredOut\" int8 DEFAULT '0'::int8 NOT NULL,\n  \"triggerType\" \"SplitTriggerType\" NOT NULL,\n  \"triggeredByAdminId\" text,\n  \"updatedAt\" timestamp(3) NOT NULL,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"SplitExecution\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"SplitExecution\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"SplitExecution\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.SplitExecutionItem",
+    "label": "Create table \"SplitExecutionItem\"",
+    "summary": "Creates table \"SplitExecutionItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "SplitExecutionItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"SplitExecutionItem\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SplitExecutionItem\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"SplitExecutionItem\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"SplitExecutionItem\"",
+        "sql": "CREATE TABLE \"public\".\"SplitExecutionItem\" (\n  \"actualAmount\" int8 DEFAULT '0'::int8 NOT NULL,\n  \"allocationMethod\" \"AllocationMethod\" NOT NULL,\n  \"availableAtStep\" int8 NOT NULL,\n  \"createdAt\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"destinationId\" text NOT NULL,\n  \"destinationName\" text NOT NULL,\n  \"destinationType\" \"SplitDestinationType\" NOT NULL,\n  \"id\" text NOT NULL,\n  \"ledgerTransactionId\" text,\n  \"priority\" int4 NOT NULL,\n  \"reason\" text,\n  \"requestedAmount\" int8 NOT NULL,\n  \"ruleName\" text NOT NULL,\n  \"splitExecutionId\" text NOT NULL,\n  \"splitRuleId\" text,\n  \"status\" \"SplitItemStatus\" NOT NULL,\n  \"transferReference\" text,\n  \"updatedAt\" timestamp(3) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"SplitExecutionItem\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"SplitExecutionItem\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"SplitExecutionItem\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.SplitRule",
+    "label": "Create table \"SplitRule\"",
+    "summary": "Creates table \"SplitRule\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "SplitRule"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"SplitRule\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SplitRule\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"SplitRule\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"SplitRule\"",
+        "sql": "CREATE TABLE \"public\".\"SplitRule\" (\n  \"allocationMethod\" \"AllocationMethod\" NOT NULL,\n  \"allocationValue\" int8 NOT NULL,\n  \"beneficiaryId\" text,\n  \"createdAt\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"destinationType\" \"SplitDestinationType\" NOT NULL,\n  \"id\" text NOT NULL,\n  \"isDeleted\" bool DEFAULT false NOT NULL,\n  \"name\" text NOT NULL,\n  \"priority\" int4 NOT NULL,\n  \"status\" \"SplitRuleStatus\" DEFAULT 'DRAFT'::\"SplitRuleStatus\" NOT NULL,\n  \"updatedAt\" timestamp(3) NOT NULL,\n  \"userId\" text NOT NULL,\n  \"walletId\" text,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"SplitRule\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"SplitRule\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"SplitRule\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Wallet",
+    "label": "Create table \"Wallet\"",
+    "summary": "Creates table \"Wallet\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Wallet"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Wallet\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Wallet\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Wallet\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Wallet\"",
+        "sql": "CREATE TABLE \"public\".\"Wallet\" (\n  \"category\" \"WalletCategory\" NOT NULL,\n  \"createdAt\" timestamp(3) DEFAULT (now()) NOT NULL,\n  \"currency\" text DEFAULT 'NGN' NOT NULL,\n  \"description\" text,\n  \"id\" text NOT NULL,\n  \"name\" text NOT NULL,\n  \"targetAmount\" int8,\n  \"updatedAt\" timestamp(3) NOT NULL,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Wallet\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Wallet\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Wallet\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "alterType.LedgerEntry.direction",
+    "label": "Alter type of \"LedgerEntry\".\"direction\" to \"LedgerDirection\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "direction",
+        "table": "LedgerEntry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"direction\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LedgerEntry",
+          "direction"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"direction\" on \"LedgerEntry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "alter type of \"direction\" to \"LedgerDirection\"",
+        "sql": "ALTER TABLE \"public\".\"LedgerEntry\" ALTER COLUMN \"direction\" TYPE \"LedgerDirection\" USING \"direction\"::\"LedgerDirection\"",
+        "meta": {
+          "convertedColumn": {
+            "table": "LedgerEntry",
+            "column": "direction",
+            "by": "cast"
+          }
+        }
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"direction\" has type \"LedgerDirection\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" WHERE (\"a\".\"attrelid\" = to_regclass($1) AND \"a\".\"attname\" = $2 AND \"a\".\"atttypid\" = to_regtype($3) AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "\"public\".\"LedgerEntry\"",
+          "direction",
+          "\"LedgerDirection\""
+        ]
+      }
+    ],
+    "meta": {
+      "warning": "TABLE_REWRITE"
+    }
+  },
+  {
+    "id": "column.LedgerEntry.accountType",
+    "label": "Add column accountType to LedgerEntry",
+    "summary": "Adds column accountType to table LedgerEntry",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "accountType",
+        "table": "LedgerEntry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"accountType\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LedgerEntry",
+          "accountType"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"accountType\" on \"LedgerEntry\""
+        }
+      },
+      {
+        "description": "ensure table \"LedgerEntry\" is empty before adding NOT NULL column without default",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"LedgerEntry\" LIMIT 1) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "LedgerEntry",
+            "column": "accountType",
+            "reason": "newField"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"accountType\"",
+        "sql": "ALTER TABLE \"public\".\"LedgerEntry\" ADD COLUMN \"accountType\" \"LedgerAccountType\" NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"accountType\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LedgerEntry",
+          "accountType"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"accountType\" on \"LedgerEntry\""
+        }
+      },
+      {
+        "description": "verify column \"accountType\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "LedgerEntry",
+          "accountType",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"accountType\" has type \"LedgerAccountType\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" WHERE (\"a\".\"attrelid\" = to_regclass($1) AND \"a\".\"attname\" = $2 AND \"a\".\"atttypid\" = to_regtype($3) AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "\"public\".\"LedgerEntry\"",
+          "accountType",
+          "\"LedgerAccountType\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.LedgerEntry.amount",
+    "label": "Add column amount to LedgerEntry",
+    "summary": "Adds column amount to table LedgerEntry",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "LedgerEntry"
+      }
+    },
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "ensure column \"amount\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LedgerEntry",
+          "amount"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"amount\" on \"LedgerEntry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"amount\"",
+        "sql": "ALTER TABLE \"public\".\"LedgerEntry\" ADD COLUMN \"amount\" int8 DEFAULT (0) NOT NULL"
+      },
+      {
+        "description": "drop temporary default from column \"amount\"",
+        "sql": "ALTER TABLE \"public\".\"LedgerEntry\" ALTER COLUMN \"amount\" DROP DEFAULT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"amount\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LedgerEntry",
+          "amount"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"amount\" on \"LedgerEntry\""
+        }
+      },
+      {
+        "description": "verify column \"amount\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "LedgerEntry",
+          "amount",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"amount\" has no default after temporary default removal",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"column_default\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "public",
+          "LedgerEntry",
+          "amount"
+        ]
+      },
+      {
+        "description": "verify column \"amount\" has type \"bigint\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "LedgerEntry",
+          "amount",
+          "bigint"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.LedgerEntry.ledgerTransactionId",
+    "label": "Add column ledgerTransactionId to LedgerEntry",
+    "summary": "Adds column ledgerTransactionId to table LedgerEntry",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "ledgerTransactionId",
+        "table": "LedgerEntry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"ledgerTransactionId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LedgerEntry",
+          "ledgerTransactionId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"ledgerTransactionId\" on \"LedgerEntry\""
+        }
+      },
+      {
+        "description": "ensure table \"LedgerEntry\" is empty before adding NOT NULL column without default",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"LedgerEntry\" LIMIT 1) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "LedgerEntry",
+            "column": "ledgerTransactionId",
+            "reason": "newField"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"ledgerTransactionId\"",
+        "sql": "ALTER TABLE \"public\".\"LedgerEntry\" ADD COLUMN \"ledgerTransactionId\" text NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"ledgerTransactionId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "LedgerEntry",
+          "ledgerTransactionId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"ledgerTransactionId\" on \"LedgerEntry\""
+        }
+      },
+      {
+        "description": "verify column \"ledgerTransactionId\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "LedgerEntry",
+          "ledgerTransactionId",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"ledgerTransactionId\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "LedgerEntry",
+          "ledgerTransactionId",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Beneficiary.Beneficiary_userId_idx",
+    "label": "Create index \"Beneficiary_userId_idx\" on \"Beneficiary\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Beneficiary_userId_idx",
+        "table": "Beneficiary"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Beneficiary_userId_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Beneficiary_userId_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Beneficiary_userId_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Beneficiary_userId_idx\"",
+        "sql": "CREATE INDEX \"Beneficiary_userId_idx\" ON \"public\".\"Beneficiary\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Beneficiary_userId_idx\" exists on \"Beneficiary\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Beneficiary_userId_idx\"",
+          "i",
+          "I",
+          "\"public\".\"Beneficiary\"",
+          "btree",
+          "[\"userId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.LedgerEntry.LedgerEntry_accountType_accountId_idx",
+    "label": "Create index \"LedgerEntry_accountType_accountId_idx\" on \"LedgerEntry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "LedgerEntry_accountType_accountId_idx",
+        "table": "LedgerEntry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"LedgerEntry_accountType_accountId_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"LedgerEntry_accountType_accountId_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"LedgerEntry_accountType_accountId_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"LedgerEntry_accountType_accountId_idx\"",
+        "sql": "CREATE INDEX \"LedgerEntry_accountType_accountId_idx\" ON \"public\".\"LedgerEntry\" (\"accountType\", \"accountId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"LedgerEntry_accountType_accountId_idx\" exists on \"LedgerEntry\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"LedgerEntry_accountType_accountId_idx\"",
+          "i",
+          "I",
+          "\"public\".\"LedgerEntry\"",
+          "btree",
+          "[\"accountType\",\"accountId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.LedgerTransaction.LedgerTransaction_idempotencyKey_key",
+    "label": "Create index \"LedgerTransaction_idempotencyKey_key\" on \"LedgerTransaction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "LedgerTransaction_idempotencyKey_key",
+        "table": "LedgerTransaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"LedgerTransaction_idempotencyKey_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"LedgerTransaction_idempotencyKey_key\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"LedgerTransaction_idempotencyKey_key\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"LedgerTransaction_idempotencyKey_key\"",
+        "sql": "CREATE UNIQUE INDEX \"LedgerTransaction_idempotencyKey_key\" ON \"public\".\"LedgerTransaction\" (\"idempotencyKey\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"LedgerTransaction_idempotencyKey_key\" exists on \"LedgerTransaction\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"LedgerTransaction_idempotencyKey_key\"",
+          "i",
+          "I",
+          "\"public\".\"LedgerTransaction\"",
+          "btree",
+          "[\"idempotencyKey\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.LedgerTransaction.LedgerTransaction_reference_key",
+    "label": "Create index \"LedgerTransaction_reference_key\" on \"LedgerTransaction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "LedgerTransaction_reference_key",
+        "table": "LedgerTransaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"LedgerTransaction_reference_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"LedgerTransaction_reference_key\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"LedgerTransaction_reference_key\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"LedgerTransaction_reference_key\"",
+        "sql": "CREATE UNIQUE INDEX \"LedgerTransaction_reference_key\" ON \"public\".\"LedgerTransaction\" (\"reference\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"LedgerTransaction_reference_key\" exists on \"LedgerTransaction\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"LedgerTransaction_reference_key\"",
+          "i",
+          "I",
+          "\"public\".\"LedgerTransaction\"",
+          "btree",
+          "[\"reference\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.LedgerTransaction.LedgerTransaction_userId_createdAt_idx",
+    "label": "Create index \"LedgerTransaction_userId_createdAt_idx\" on \"LedgerTransaction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "LedgerTransaction_userId_createdAt_idx",
+        "table": "LedgerTransaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"LedgerTransaction_userId_createdAt_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"LedgerTransaction_userId_createdAt_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"LedgerTransaction_userId_createdAt_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"LedgerTransaction_userId_createdAt_idx\"",
+        "sql": "CREATE INDEX \"LedgerTransaction_userId_createdAt_idx\" ON \"public\".\"LedgerTransaction\" (\"userId\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"LedgerTransaction_userId_createdAt_idx\" exists on \"LedgerTransaction\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"LedgerTransaction_userId_createdAt_idx\"",
+          "i",
+          "I",
+          "\"public\".\"LedgerTransaction\"",
+          "btree",
+          "[\"userId\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SalaryAccount.SalaryAccount_providerReference_key",
+    "label": "Create index \"SalaryAccount_providerReference_key\" on \"SalaryAccount\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SalaryAccount_providerReference_key",
+        "table": "SalaryAccount"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SalaryAccount_providerReference_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SalaryAccount_providerReference_key\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SalaryAccount_providerReference_key\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SalaryAccount_providerReference_key\"",
+        "sql": "CREATE UNIQUE INDEX \"SalaryAccount_providerReference_key\" ON \"public\".\"SalaryAccount\" (\"providerReference\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SalaryAccount_providerReference_key\" exists on \"SalaryAccount\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SalaryAccount_providerReference_key\"",
+          "i",
+          "I",
+          "\"public\".\"SalaryAccount\"",
+          "btree",
+          "[\"providerReference\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SalaryAccount.SalaryAccount_userId_key",
+    "label": "Create index \"SalaryAccount_userId_key\" on \"SalaryAccount\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SalaryAccount_userId_key",
+        "table": "SalaryAccount"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SalaryAccount_userId_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SalaryAccount_userId_key\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SalaryAccount_userId_key\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SalaryAccount_userId_key\"",
+        "sql": "CREATE UNIQUE INDEX \"SalaryAccount_userId_key\" ON \"public\".\"SalaryAccount\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SalaryAccount_userId_key\" exists on \"SalaryAccount\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SalaryAccount_userId_key\"",
+          "i",
+          "I",
+          "\"public\".\"SalaryAccount\"",
+          "btree",
+          "[\"userId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SplitExecution.SplitExecution_idempotencyKey_key",
+    "label": "Create index \"SplitExecution_idempotencyKey_key\" on \"SplitExecution\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SplitExecution_idempotencyKey_key",
+        "table": "SplitExecution"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SplitExecution_idempotencyKey_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SplitExecution_idempotencyKey_key\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SplitExecution_idempotencyKey_key\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SplitExecution_idempotencyKey_key\"",
+        "sql": "CREATE UNIQUE INDEX \"SplitExecution_idempotencyKey_key\" ON \"public\".\"SplitExecution\" (\"idempotencyKey\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SplitExecution_idempotencyKey_key\" exists on \"SplitExecution\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SplitExecution_idempotencyKey_key\"",
+          "i",
+          "I",
+          "\"public\".\"SplitExecution\"",
+          "btree",
+          "[\"idempotencyKey\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SplitExecution.SplitExecution_reference_key",
+    "label": "Create index \"SplitExecution_reference_key\" on \"SplitExecution\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SplitExecution_reference_key",
+        "table": "SplitExecution"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SplitExecution_reference_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SplitExecution_reference_key\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SplitExecution_reference_key\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SplitExecution_reference_key\"",
+        "sql": "CREATE UNIQUE INDEX \"SplitExecution_reference_key\" ON \"public\".\"SplitExecution\" (\"reference\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SplitExecution_reference_key\" exists on \"SplitExecution\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SplitExecution_reference_key\"",
+          "i",
+          "I",
+          "\"public\".\"SplitExecution\"",
+          "btree",
+          "[\"reference\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SplitExecution.SplitExecution_sourceTransactionId_key",
+    "label": "Create index \"SplitExecution_sourceTransactionId_key\" on \"SplitExecution\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SplitExecution_sourceTransactionId_key",
+        "table": "SplitExecution"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SplitExecution_sourceTransactionId_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SplitExecution_sourceTransactionId_key\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SplitExecution_sourceTransactionId_key\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SplitExecution_sourceTransactionId_key\"",
+        "sql": "CREATE UNIQUE INDEX \"SplitExecution_sourceTransactionId_key\" ON \"public\".\"SplitExecution\" (\"sourceTransactionId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SplitExecution_sourceTransactionId_key\" exists on \"SplitExecution\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SplitExecution_sourceTransactionId_key\"",
+          "i",
+          "I",
+          "\"public\".\"SplitExecution\"",
+          "btree",
+          "[\"sourceTransactionId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SplitExecution.SplitExecution_userId_createdAt_idx",
+    "label": "Create index \"SplitExecution_userId_createdAt_idx\" on \"SplitExecution\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SplitExecution_userId_createdAt_idx",
+        "table": "SplitExecution"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SplitExecution_userId_createdAt_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SplitExecution_userId_createdAt_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SplitExecution_userId_createdAt_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SplitExecution_userId_createdAt_idx\"",
+        "sql": "CREATE INDEX \"SplitExecution_userId_createdAt_idx\" ON \"public\".\"SplitExecution\" (\"userId\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SplitExecution_userId_createdAt_idx\" exists on \"SplitExecution\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SplitExecution_userId_createdAt_idx\"",
+          "i",
+          "I",
+          "\"public\".\"SplitExecution\"",
+          "btree",
+          "[\"userId\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SplitExecutionItem.SplitExecutionItem_splitExecutionId_idx",
+    "label": "Create index \"SplitExecutionItem_splitExecutionId_idx\" on \"SplitExecutionItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SplitExecutionItem_splitExecutionId_idx",
+        "table": "SplitExecutionItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SplitExecutionItem_splitExecutionId_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SplitExecutionItem_splitExecutionId_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SplitExecutionItem_splitExecutionId_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SplitExecutionItem_splitExecutionId_idx\"",
+        "sql": "CREATE INDEX \"SplitExecutionItem_splitExecutionId_idx\" ON \"public\".\"SplitExecutionItem\" (\"splitExecutionId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SplitExecutionItem_splitExecutionId_idx\" exists on \"SplitExecutionItem\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SplitExecutionItem_splitExecutionId_idx\"",
+          "i",
+          "I",
+          "\"public\".\"SplitExecutionItem\"",
+          "btree",
+          "[\"splitExecutionId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SplitExecutionItem.SplitExecutionItem_transferReference_key",
+    "label": "Create index \"SplitExecutionItem_transferReference_key\" on \"SplitExecutionItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SplitExecutionItem_transferReference_key",
+        "table": "SplitExecutionItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SplitExecutionItem_transferReference_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SplitExecutionItem_transferReference_key\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SplitExecutionItem_transferReference_key\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SplitExecutionItem_transferReference_key\"",
+        "sql": "CREATE UNIQUE INDEX \"SplitExecutionItem_transferReference_key\" ON \"public\".\"SplitExecutionItem\" (\"transferReference\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SplitExecutionItem_transferReference_key\" exists on \"SplitExecutionItem\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SplitExecutionItem_transferReference_key\"",
+          "i",
+          "I",
+          "\"public\".\"SplitExecutionItem\"",
+          "btree",
+          "[\"transferReference\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SplitRule.SplitRule_beneficiaryId_key",
+    "label": "Create index \"SplitRule_beneficiaryId_key\" on \"SplitRule\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SplitRule_beneficiaryId_key",
+        "table": "SplitRule"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SplitRule_beneficiaryId_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SplitRule_beneficiaryId_key\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SplitRule_beneficiaryId_key\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SplitRule_beneficiaryId_key\"",
+        "sql": "CREATE UNIQUE INDEX \"SplitRule_beneficiaryId_key\" ON \"public\".\"SplitRule\" (\"beneficiaryId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SplitRule_beneficiaryId_key\" exists on \"SplitRule\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SplitRule_beneficiaryId_key\"",
+          "i",
+          "I",
+          "\"public\".\"SplitRule\"",
+          "btree",
+          "[\"beneficiaryId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SplitRule.SplitRule_userId_status_priority_idx",
+    "label": "Create index \"SplitRule_userId_status_priority_idx\" on \"SplitRule\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SplitRule_userId_status_priority_idx",
+        "table": "SplitRule"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SplitRule_userId_status_priority_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SplitRule_userId_status_priority_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SplitRule_userId_status_priority_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SplitRule_userId_status_priority_idx\"",
+        "sql": "CREATE INDEX \"SplitRule_userId_status_priority_idx\" ON \"public\".\"SplitRule\" (\"userId\", \"status\", \"priority\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SplitRule_userId_status_priority_idx\" exists on \"SplitRule\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SplitRule_userId_status_priority_idx\"",
+          "i",
+          "I",
+          "\"public\".\"SplitRule\"",
+          "btree",
+          "[\"userId\",\"status\",\"priority\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.SplitRule.SplitRule_walletId_key",
+    "label": "Create index \"SplitRule_walletId_key\" on \"SplitRule\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "SplitRule_walletId_key",
+        "table": "SplitRule"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"SplitRule_walletId_key\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"SplitRule_walletId_key\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"SplitRule_walletId_key\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"SplitRule_walletId_key\"",
+        "sql": "CREATE UNIQUE INDEX \"SplitRule_walletId_key\" ON \"public\".\"SplitRule\" (\"walletId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"SplitRule_walletId_key\" exists on \"SplitRule\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"SplitRule_walletId_key\"",
+          "i",
+          "I",
+          "\"public\".\"SplitRule\"",
+          "btree",
+          "[\"walletId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Wallet.Wallet_userId_idx",
+    "label": "Create index \"Wallet_userId_idx\" on \"Wallet\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Wallet_userId_idx",
+        "table": "Wallet"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Wallet_userId_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Wallet_userId_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Wallet_userId_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Wallet_userId_idx\"",
+        "sql": "CREATE INDEX \"Wallet_userId_idx\" ON \"public\".\"Wallet\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Wallet_userId_idx\" exists on \"Wallet\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Wallet_userId_idx\"",
+          "i",
+          "I",
+          "\"public\".\"Wallet\"",
+          "btree",
+          "[\"userId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Beneficiary.Beneficiary_userId_fkey",
+    "label": "Add foreign key \"Beneficiary_userId_fkey\" on \"Beneficiary\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Beneficiary_userId_fkey",
+        "table": "Beneficiary"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Beneficiary_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Beneficiary_userId_fkey",
+          "public",
+          "\"public\".\"Beneficiary\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Beneficiary_userId_fkey\" on \"Beneficiary\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Beneficiary_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Beneficiary\"\nADD CONSTRAINT \"Beneficiary_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Beneficiary_userId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Beneficiary_userId_fkey",
+          "public",
+          "\"public\".\"Beneficiary\"",
+          "f",
+          "[\"userId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.LedgerTransaction.LedgerTransaction_userId_fkey",
+    "label": "Add foreign key \"LedgerTransaction_userId_fkey\" on \"LedgerTransaction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "LedgerTransaction_userId_fkey",
+        "table": "LedgerTransaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"LedgerTransaction_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "LedgerTransaction_userId_fkey",
+          "public",
+          "\"public\".\"LedgerTransaction\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"LedgerTransaction_userId_fkey\" on \"LedgerTransaction\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"LedgerTransaction_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"LedgerTransaction\"\nADD CONSTRAINT \"LedgerTransaction_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"LedgerTransaction_userId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "LedgerTransaction_userId_fkey",
+          "public",
+          "\"public\".\"LedgerTransaction\"",
+          "f",
+          "[\"userId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.LedgerEntry.LedgerEntry_ledgerTransactionId_fkey",
+    "label": "Add foreign key \"LedgerEntry_ledgerTransactionId_fkey\" on \"LedgerEntry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "LedgerEntry_ledgerTransactionId_fkey",
+        "table": "LedgerEntry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"LedgerEntry_ledgerTransactionId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "LedgerEntry_ledgerTransactionId_fkey",
+          "public",
+          "\"public\".\"LedgerEntry\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"LedgerEntry_ledgerTransactionId_fkey\" on \"LedgerEntry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"LedgerEntry_ledgerTransactionId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"LedgerEntry\"\nADD CONSTRAINT \"LedgerEntry_ledgerTransactionId_fkey\"\nFOREIGN KEY (\"ledgerTransactionId\")\nREFERENCES \"public\".\"LedgerTransaction\" (\"id\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"LedgerEntry_ledgerTransactionId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "LedgerEntry_ledgerTransactionId_fkey",
+          "public",
+          "\"public\".\"LedgerEntry\"",
+          "f",
+          "[\"ledgerTransactionId\"]",
+          "\"public\".\"LedgerTransaction\"",
+          "[\"id\"]",
+          "r",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SalaryAccount.SalaryAccount_userId_fkey",
+    "label": "Add foreign key \"SalaryAccount_userId_fkey\" on \"SalaryAccount\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SalaryAccount_userId_fkey",
+        "table": "SalaryAccount"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SalaryAccount_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SalaryAccount_userId_fkey",
+          "public",
+          "\"public\".\"SalaryAccount\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SalaryAccount_userId_fkey\" on \"SalaryAccount\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SalaryAccount_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SalaryAccount\"\nADD CONSTRAINT \"SalaryAccount_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SalaryAccount_userId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SalaryAccount_userId_fkey",
+          "public",
+          "\"public\".\"SalaryAccount\"",
+          "f",
+          "[\"userId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SplitExecution.SplitExecution_userId_fkey",
+    "label": "Add foreign key \"SplitExecution_userId_fkey\" on \"SplitExecution\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SplitExecution_userId_fkey",
+        "table": "SplitExecution"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SplitExecution_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SplitExecution_userId_fkey",
+          "public",
+          "\"public\".\"SplitExecution\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SplitExecution_userId_fkey\" on \"SplitExecution\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SplitExecution_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SplitExecution\"\nADD CONSTRAINT \"SplitExecution_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SplitExecution_userId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SplitExecution_userId_fkey",
+          "public",
+          "\"public\".\"SplitExecution\"",
+          "f",
+          "[\"userId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SplitExecutionItem.SplitExecutionItem_splitExecutionId_fkey",
+    "label": "Add foreign key \"SplitExecutionItem_splitExecutionId_fkey\" on \"SplitExecutionItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SplitExecutionItem_splitExecutionId_fkey",
+        "table": "SplitExecutionItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SplitExecutionItem_splitExecutionId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SplitExecutionItem_splitExecutionId_fkey",
+          "public",
+          "\"public\".\"SplitExecutionItem\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SplitExecutionItem_splitExecutionId_fkey\" on \"SplitExecutionItem\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SplitExecutionItem_splitExecutionId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SplitExecutionItem\"\nADD CONSTRAINT \"SplitExecutionItem_splitExecutionId_fkey\"\nFOREIGN KEY (\"splitExecutionId\")\nREFERENCES \"public\".\"SplitExecution\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SplitExecutionItem_splitExecutionId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SplitExecutionItem_splitExecutionId_fkey",
+          "public",
+          "\"public\".\"SplitExecutionItem\"",
+          "f",
+          "[\"splitExecutionId\"]",
+          "\"public\".\"SplitExecution\"",
+          "[\"id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SplitRule.SplitRule_beneficiaryId_fkey",
+    "label": "Add foreign key \"SplitRule_beneficiaryId_fkey\" on \"SplitRule\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SplitRule_beneficiaryId_fkey",
+        "table": "SplitRule"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SplitRule_beneficiaryId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SplitRule_beneficiaryId_fkey",
+          "public",
+          "\"public\".\"SplitRule\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SplitRule_beneficiaryId_fkey\" on \"SplitRule\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SplitRule_beneficiaryId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SplitRule\"\nADD CONSTRAINT \"SplitRule_beneficiaryId_fkey\"\nFOREIGN KEY (\"beneficiaryId\")\nREFERENCES \"public\".\"Beneficiary\" (\"id\")\nON DELETE SET NULL\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SplitRule_beneficiaryId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SplitRule_beneficiaryId_fkey",
+          "public",
+          "\"public\".\"SplitRule\"",
+          "f",
+          "[\"beneficiaryId\"]",
+          "\"public\".\"Beneficiary\"",
+          "[\"id\"]",
+          "n",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SplitRule.SplitRule_userId_fkey",
+    "label": "Add foreign key \"SplitRule_userId_fkey\" on \"SplitRule\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SplitRule_userId_fkey",
+        "table": "SplitRule"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SplitRule_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SplitRule_userId_fkey",
+          "public",
+          "\"public\".\"SplitRule\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SplitRule_userId_fkey\" on \"SplitRule\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SplitRule_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SplitRule\"\nADD CONSTRAINT \"SplitRule_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SplitRule_userId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SplitRule_userId_fkey",
+          "public",
+          "\"public\".\"SplitRule\"",
+          "f",
+          "[\"userId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.SplitRule.SplitRule_walletId_fkey",
+    "label": "Add foreign key \"SplitRule_walletId_fkey\" on \"SplitRule\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "SplitRule_walletId_fkey",
+        "table": "SplitRule"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"SplitRule_walletId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "SplitRule_walletId_fkey",
+          "public",
+          "\"public\".\"SplitRule\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"SplitRule_walletId_fkey\" on \"SplitRule\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"SplitRule_walletId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"SplitRule\"\nADD CONSTRAINT \"SplitRule_walletId_fkey\"\nFOREIGN KEY (\"walletId\")\nREFERENCES \"public\".\"Wallet\" (\"id\")\nON DELETE SET NULL\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"SplitRule_walletId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "SplitRule_walletId_fkey",
+          "public",
+          "\"public\".\"SplitRule\"",
+          "f",
+          "[\"walletId\"]",
+          "\"public\".\"Wallet\"",
+          "[\"id\"]",
+          "n",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Wallet.Wallet_userId_fkey",
+    "label": "Add foreign key \"Wallet_userId_fkey\" on \"Wallet\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Wallet_userId_fkey",
+        "table": "Wallet"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Wallet_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Wallet_userId_fkey",
+          "public",
+          "\"public\".\"Wallet\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Wallet_userId_fkey\" on \"Wallet\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Wallet_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Wallet\"\nADD CONSTRAINT \"Wallet_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Wallet_userId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Wallet_userId_fkey",
+          "public",
+          "\"public\".\"Wallet\"",
+          "f",
+          "[\"userId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "c",
+          "c"
+        ]
+      }
+    ]
+  }
+]
